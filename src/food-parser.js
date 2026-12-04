@@ -20,7 +20,7 @@ function matchesFor(text){
 }
 export function parseMeal(input){
  const text=norm(input);if(!text)return {items:[],unmatchedCount:0};
- const clauses=text.replace(/\s+и\s+(?=(?:\d|один\b|одна\b|одно\b|два\b|две\b|три\b|четыре\b|пять\b|борщ|хлеб|чай|кофе|курин|сыр|яблок|сырник|булоч|зефир|сметан|овсян|яйц|морс|пирож))/g,", ").split(/[,;.!?]+/).map(s=>s.trim()).filter(Boolean),items=[],unknown=[];
+ const clauses=text.replace(/\s+и\s+(?=(?:\d|один\b|одна\b|одно\b|два\b|две\b|три\b|четыре\b|пять\b|борщ|хлеб|чай|кофе|курин|сыр|яблок|сырник|булоч|зефир|сметан|овсян|яйц|морс|пирож|стакан))/g,", ").split(/[,;.!?]+/).map(s=>s.trim()).filter(Boolean),items=[],unknown=[];
  for(const clause of clauses){const matches=matchesFor(clause);if(!matches.length){unknown.push(clause);continue;}
   for(const m of matches){const q=quantity(clause,m.alias,m.food),g=Math.max(0,q.grams),k=g/100,f=m.food;
    items.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now()+items.length),foodId:f.id,name:f.name,grams:g,unit:f.unit,kcal:Math.round(f.kcal*k),protein:round(f.p*k),fat:round(f.f*k),carbs:round(f.c*k),matched:true,needsReview:f.needsReview||!q.explicit,quantitySource:q.source,original:clause});
