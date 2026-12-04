@@ -31,6 +31,6 @@ export const foods = [
   {id:"cucumber",name:"Огурец",aliases:["огурец","огурцы","огурца"],kcal:15,p:0.7,f:0.1,c:3.6,unit:"г",defaultGrams:100,needsReview:false},
   {id:"carrot",name:"Морковь",aliases:["морковь","морковка"],kcal:41,p:0.9,f:0.2,c:9.6,unit:"г",defaultGrams:80,needsReview:false},
   {id:"cabbage",name:"Капуста",aliases:["капуста","капусты"],kcal:25,p:1.3,f:0.1,c:5.8,unit:"г",defaultGrams:100,needsReview:false},
-  {id:"butter",name:"Сливочное масло",aliases:["сливочное масло","масло сливочное","масло"],kcal:748,p:0.5,f:82.5,c:0.8,unit:"г",defaultGrams:10,needsReview:true}
+  {id:"butter",name:"Сливочное масло",aliases:["сливочное масло","масло сливочное"],kcal:748,p:0.5,f:82.5,c:0.8,unit:"г",defaultGrams:10,needsReview:true}
 ];
 function marshmallowKcal(){return 326;}
