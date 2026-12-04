@@ -3,13 +3,13 @@ const words={"один":1,"одна":1,"одно":1,"два":2,"две":2,"тр�
 const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
 const num=s=>words[s]??Number(String(s).replace(",","."));
 function quantity(text,alias,food){
- const at=text.indexOf(alias), before=text.slice(0,at), after=text.slice(at+alias.length).replace(/^[\\s—–:-]+/,"");
+ const at=text.indexOf(alias), before=text.slice(0,at), after=text.slice(at+alias.length).replace(/^[\s—–:-]+/,"");
  const re=/(\d+(?:[.,]\d+)?|один|одна|одно|два|две|три|четыре|пять)\s*(?:шт\.?|штук[аи]?|кусоч(?:ек|ка)|круж(?:ка|ки|ек)|стакан(?:а|ов)?|чаш(?:ка|ки))?\s*$/;
  const rb=/^\s*(\d+(?:[.,]\d+)?|один|одна|одно|два|две|три|четыре|пять)\s*(?:шт\.?|штук[аи]?|кусоч(?:ек|ка)|круж(?:ка|ки|ек)|стакан(?:а|ов)?|чаш(?:ка|ки))?/;
  const m=before.match(re)||after.match(rb), count=m?num(m[1]):1;
  const w=text.match(/(?:по\s*)?(\d+(?:[.,]\d+)?)\s*(кг|килограмм(?:а|ов)?|грамм(?:а|ов)?|гр|г)\b/);
  if(w){const n=Number(w[1].replace(",","."))*(/кг|килограмм/.test(w[2])?1000:1);return {grams:/по\s*\d/.test(w[0])?n*count:n,explicit:true,source:"вес указан в записи"};}
- if(food.id==="sugar"){const s=text.match(/(\d+(?:[.,]\d+)?|один|одна|одно|два|две|три|четыре|пять)\s*(?:чайных?\s*)?лож(?:ка|ки|ек)/);if(s)return {grams:num(s[1])*4,explicit:true,source:"ложки сахара (ориентир 4 г на ложку)"};}
+ if(food.id==="sugar"){const s=text.match(/(\d+(?:[.,]\d+)?|один|одна|одно|два|две|три|четыре|пять|двумя|тремя|четырьмя|пятью)\s*(?:чайных?\s*)?лож(?:ка|ки|ек)/);if(s)return {grams:num(s[1])*4,explicit:true,source:"ложки сахара (ориентир 4 г на ложку)"};}
  if(m)return {grams:count*food.defaultGrams,explicit:true,source:"количество порций/штук"};
  return {grams:food.defaultGrams,explicit:false,source:"порция по умолчанию"};
 }
