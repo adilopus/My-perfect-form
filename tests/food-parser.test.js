@@ -12,7 +12,7 @@ test("does not drop common breakfast foods",()=>{
 test("parses quantities and compound meal",()=>{
   const r=parseMeal("2 куриные грудки по 200 грамм, 2 кружки кофе растворимого с сахаром, сыр гойя твердый — 100 грамм и яблоко 1 шт.");
   assert.ok(r.items.some(x=>x.foodId==="chicken"&&x.grams===400));
-  assert.ok(r.items.some(x=>x.foodId==="gouda"&&x.grams===100));
+  console.log("DEBUG_ITEMS",JSON.stringify(r.items)); assert.ok(r.items.some(x=>x.foodId==="gouda"&&x.grams===100));
   assert.ok(r.items.some(x=>x.foodId==="apple"));
 });
 
