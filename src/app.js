@@ -1,0 +1,35 @@
+import { parseMeal, recalculateItem } from "./food-parser.js";
+const $=id=>document.getElementById(id);
+let draft=[];
+let history=JSON.parse(localStorage.getItem("mpf-meals")||"[]");
+const recognitionAvailable=("SpeechRecognition" in window)||("webkitSpeechRecognition" in window);
+function totals(items){return items.reduce((a,x)=>({kcal:a.kcal+(x.kcal||0),p:a.p+(x.protein||0),f:a.f+(x.fat||0),c:a.c+(x.carbs||0)}),{kcal:0,p:0,f:0,c:0});}
+function renderDraft(){
+  $("results-section").hidden=!draft.length;
+  $("item-count").textContent=draft.length+" позиций";
+  $("food-items").innerHTML=draft.map((x,i)=>`<article class="food-item">
+    <div><div class="food-name">${escapeHtml(x.name)}</div><div class="food-meta">${x.matched?escapeHtml(x.quantitySource):"Исходная фраза: "+escapeHtml(x.original)}</div></div>
+    <label><span class="sr-only">Вес в граммах</span><input data-grams="${i}" type="number" min="0" step="1" value="${x.grams||""}" placeholder="г" ${x.matched?"":"disabled"}></label>
+    <div class="food-kcal">${x.matched?x.kcal+" ккал":"—"}</div>
+    <div class="status ${x.matched&&!x.needsReview?"ok":""}">${x.matched?(x.needsReview?"Проверь порцию":"Распознано"):"Не найдено"}</div>
+  </article>`).join("");
+  const t=totals(draft);$("draft-kcal").textContent=Math.round(t.kcal)+" ккал";$("draft-macros").textContent=[t.p,t.f,t.c].map(v=>Math.round(v)).join(" / ")+" г";
+  document.querySelectorAll("[data-grams]").forEach(input=>input.addEventListener("change",e=>{const i=Number(e.target.dataset.grams);draft[i]=recalculateItem(draft[i],e.target.value);renderDraft();}));
+}
+function analyze(){const text=$("meal-input").value.trim();if(!text){$("voice-status").textContent="Сначала напиши или надиктуй, что съел.";return;}const result=parseMeal(text);draft=result.items;renderDraft();$("results-section").scrollIntoView({behavior:"smooth",block:"start"});if(result.unmatchedCount)$("voice-status").textContent="Есть нераспознанные фрагменты. Они показаны отдельно и не потеряны — добавь их вручную или уточни название.";else $("voice-status").textContent="Проверь порции и подтверди добавление.";}
+function save(){const valid=draft.filter(x=>x.matched&&x.grams>0);if(!valid.length){$("voice-status").textContent="Нет распознанных продуктов для сохранения. Уточни названия.";return;}const t=totals(valid);history.unshift({id:Date.now(),date:new Date().toISOString(),items:valid,kcal:Math.round(t.kcal),protein:Math.round(t.p),fat:Math.round(t.f),carbs:Math.round(t.c)});localStorage.setItem("mpf-meals",JSON.stringify(history));draft=[];$("meal-input").value="";renderDraft();renderHistory();updateStats();$("voice-status").textContent="Приём пищи добавлен в дневник.";}
+function renderHistory(){const el=$("meal-history");if(!history.length){el.innerHTML='<div class="empty-state">Пока нет записей. Добавь первый приём пищи выше.</div>';return;}el.innerHTML=history.map(m=>`<article class="history-item"><div><b>${m.items.map(x=>escapeHtml(x.name)).join(", ")}</b><small>${new Date(m.date).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})} · Б ${m.protein} г · Ж ${m.fat} г · У ${m.carbs} г</small></div><div class="history-kcal">${m.kcal} ккал</div></article>`).join("");}
+function updateStats(){const today=new Date().toDateString();const todays=history.filter(m=>new Date(m.date).toDateString()===today);const t=totals(todays.flatMap(m=>m.items));$("calories-total").innerHTML=Math.round(t.kcal)+' <small>ккал</small>';$("protein-total").innerHTML=Math.round(t.p)+' <small>г</small>';$("calorie-progress").style.width=Math.min(100,t.kcal/2300*100)+"%";$("protein-progress").style.width=Math.min(100,t.p/160*100)+"%";$("calorie-left").textContent="Осталось "+Math.max(0,2300-Math.round(t.kcal));}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+$("analyze-button").addEventListener("click",analyze);$("save-meal").addEventListener("click",save);renderHistory();updateStats();
+$("voice-button").addEventListener("click",()=>{
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){$("voice-status").textContent="Распознавание речи в этом браузере недоступно. Нажми микрофон на клавиатуре Android — диктовка попадёт в это же поле."; $("meal-input").focus();return;}
+  const rec=new Speech();rec.lang="ru-RU";rec.interimResults=true;rec.continuous=false;
+  $("voice-status").textContent="Слушаю… Говори естественно, перечисляя продукты и количество.";
+  rec.onresult=e=>{let text="";for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+" ";$("meal-input").value=text.trim();};
+  rec.onerror=e=>$("voice-status").textContent="Не удалось распознать речь ("+e.error+"). Можно воспользоваться диктовкой клавиатуры.";
+  rec.onend=()=>{$("voice-status").textContent=$("meal-input").value?"Речь распознана. Нажми «Разобрать запись» и проверь продукты.":"Запись завершена. Если текст не появился, используй микрофон клавиатуры.";};
+  try{rec.start();}catch{$("voice-status").textContent="Не удалось запустить микрофон. Проверь разрешение браузера.";}
+});
+if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
