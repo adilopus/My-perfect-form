@@ -41,4 +41,28 @@ $("voice-button").addEventListener("click",()=>{
   rec.onend=()=>{$("voice-status").textContent=$("meal-input").value?"Речь распознана. Нажми «Разобрать запись» и проверь продукты.":"Запись завершена. Если текст не появился, используй микрофон клавиатуры.";};
   try{rec.start();}catch{$("voice-status").textContent="Не удалось запустить микрофон. Проверь разрешение браузера.";}
 });
+
+let checkins=[];
+try { checkins=JSON.parse(localStorage.getItem("mpf-checkins")||"[]"); if(!Array.isArray(checkins)) checkins=[]; } catch { checkins=[]; }
+function renderCheckins(){
+ const el=$("checkin-history");
+ if(!checkins.length){el.innerHTML='<div class="empty-state">Пока нет ежедневных отметок.</div>';$("latest-weight").innerHTML='— <small>кг</small>';return;}
+ el.innerHTML=checkins.slice(0,10).map(x=>'<article class="history-item"><div><b>'+escapeHtml(new Date(x.date).toLocaleDateString("ru-RU"))+'</b><small>'+[x.steps?x.steps+" шагов":"",x.sleep?x.sleep+" ч сна":"",x.workout?x.workout+" мин тренировки":"",x.waist?x.waist+" см талия":""].filter(Boolean).join(" · ")+'</small></div><div class="history-kcal">'+(x.weight?x.weight+" кг":"Отметка")+'</div></article>').join("");
+ const latest=checkins.find(x=>x.weight);$("latest-weight").innerHTML=(latest?latest.weight:"—")+' <small>кг</small>';
+}
+$("save-checkin").addEventListener("click",()=>{
+ const value=id=>$(id).value.trim();
+ const record={date:new Date().toISOString(),weight:Number(value("weight-input"))||null,steps:Number(value("steps-input"))||null,workout:Number(value("workout-input"))||null,sleep:Number(value("sleep-input"))||null,water:Number(value("water-input"))||null,waist:Number(value("waist-input"))||null,note:value("checkin-note")};
+ if(!Object.values(record).some(v=>typeof v==="number"&&v>0) && !record.note){$("checkin-status").textContent="Заполни хотя бы одно поле.";return;}
+ checkins.unshift(record);localStorage.setItem("mpf-checkins",JSON.stringify(checkins));renderCheckins();$("checkin-status").textContent="Показатели сохранены.";
+});
+$("export-data").addEventListener("click",()=>{
+ const payload={exportedAt:new Date().toISOString(),meals:history,checkins};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-perfect-form-backup.json";a.click();URL.revokeObjectURL(url);
+});
+const dateLabel=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
+const eyebrow=document.querySelector(".welcome .eyebrow");if(eyebrow)eyebrow.textContent=dateLabel.toLocaleUpperCase("ru-RU");
+renderCheckins();
+
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
