@@ -20,7 +20,7 @@ export const foods = [
   {id:"pasta",name:"Макароны варёные",aliases:["макароны","паста","спагетти"],kcal:157,p:5.8,f:0.9,c:30.9,unit:"г",defaultGrams:180,needsReview:true},
   {id:"beef",name:"Говядина готовая",aliases:["говядина","говядину","говяжье мясо"],kcal:217,p:26,f:12,c:0,unit:"г",defaultGrams:150,needsReview:true},
   {id:"turkey",name:"Индейка готовая",aliases:["индейка","индейку","филе индейки"],kcal:135,p:29,f:1.6,c:0,unit:"г",defaultGrams:150,needsReview:true},
-  {id:"pollock",name:"Минтай готовый",aliases:["минтай","рыба минтай"],kcal:判断(0),p:23,f:1,c:0,unit:"г",defaultGrams:160,needsReview:true},
+  {id:"pollock",name:"Минтай готовый",aliases:["минтай","рыба минтай"],kcal:82,p:23,f:1,c:0,unit:"г",defaultGrams:160,needsReview:true},
   {id:"cottage-cheese",name:"Творог 5%",aliases:["творог","творога","творог 5%"],kcal:121,p:17,f:5,c:1.8,unit:"г",defaultGrams:150,needsReview:true},
   {id:"banana",name:"Банан",aliases:["банан","банана","бананы"],kcal:89,p:1.1,f:0.3,c:22.8,unit:"г",defaultGrams:120,needsReview:false},
   {id:"pear",name:"Груша",aliases:["груша","груши","грушу"],kcal:57,p:0.4,f:0.1,c:15.2,unit:"г",defaultGrams:160,needsReview:false},
