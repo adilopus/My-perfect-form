@@ -61,6 +61,21 @@ $("export-data").addEventListener("click",()=>{
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-perfect-form-backup.json";a.click();URL.revokeObjectURL(url);
 });
+
+$("import-data").addEventListener("click",()=>$("import-file").click());
+$("import-file").addEventListener("change",async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  const payload=JSON.parse(await file.text());
+  if(!payload||!Array.isArray(payload.meals)||!Array.isArray(payload.checkins))throw new Error("Неверный формат резервной копии");
+  if(!confirm("Заменить текущую историю питания и отметок данными из резервной копии?"))return;
+  history=payload.meals;checkins=payload.checkins;
+  localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));
+  renderHistory();updateStats();renderCheckins();$("checkin-status").textContent="Резервная копия восстановлена.";
+ }catch(err){$("checkin-status").textContent="Не удалось импортировать файл: "+err.message;}
+ e.target.value="";
+});
+
 const dateLabel=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 const eyebrow=document.querySelector(".welcome .eyebrow");if(eyebrow)eyebrow.textContent=dateLabel.toLocaleUpperCase("ru-RU");
 renderCheckins();
