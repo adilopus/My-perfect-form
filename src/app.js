@@ -1,5 +1,6 @@
 import { parseMeal, recalculateItem } from "./food-parser.js";
 import { foods } from "./food-catalog.js";
+import { weekMenu } from "./menu.js";
 const $=id=>document.getElementById(id);
 let draft=[];
 let history=[];
@@ -41,6 +42,22 @@ $("voice-button").addEventListener("click",()=>{
   rec.onend=()=>{$("voice-status").textContent=$("meal-input").value?"Речь распознана. Нажми «Разобрать запись» и проверь продукты.":"Запись завершена. Если текст не появился, используй микрофон клавиатуры.";};
   try{rec.start();}catch{$("voice-status").textContent="Не удалось запустить микрофон. Проверь разрешение браузера.";}
 });
+
+
+let selectedMenuDay=0;
+function renderMenu(){
+ $("day-tabs").innerHTML=weekMenu.map((d,i)=>'<button type="button" class="day-tab '+(i===selectedMenuDay?"active":"")+'" data-day="'+i+'">'+d.day.slice(0,2)+'</button>').join("");
+ const day=weekMenu[selectedMenuDay];
+ $("day-menu").innerHTML=day.meals.map(m=>'<article class="menu-meal"><small>'+escapeHtml(m[0])+'</small><b>'+escapeHtml(m[1])+'</b><span>≈ '+m[2]+' ккал</span><div class="food-meta">'+m[3].map(x=>escapeHtml(x[0])+" "+x[1]+" г").join(" · ")+'</div></article>').join("");
+ document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedMenuDay=Number(b.dataset.day);renderMenu();}));
+}
+$("shopping-toggle").addEventListener("click",()=>{
+ const list=$("shopping-list"),open=list.hidden;list.hidden=!open;
+ if(!open)return;
+ const totals={};for(const d of weekMenu)for(const meal of d.meals)for(const [name,grams] of meal[3])totals[name]=(totals[name]||0)+grams;
+ list.innerHTML='<h3>Покупки на неделю</h3><p class="muted">Суммарные ориентировочные количества ингредиентов из плана.</p><div class="shopping-items">'+Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0],"ru")).map(([name,g])=>'<label><input type="checkbox"><span>'+escapeHtml(name)+'</span><b>'+g+' г</b></label>').join("")+'</div>';
+});
+renderMenu();
 
 let checkins=[];
 try { checkins=JSON.parse(localStorage.getItem("mpf-checkins")||"[]"); if(!Array.isArray(checkins)) checkins=[]; } catch { checkins=[]; }
