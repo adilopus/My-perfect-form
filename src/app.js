@@ -14,10 +14,35 @@ function renderDraft(){
     <div><div class="food-name">${escapeHtml(x.name)}</div><div class="food-meta">${x.matched?escapeHtml(x.quantitySource):"Не распознано: "+escapeHtml(x.original)}</div></div>
     ${x.matched?'<label><span class="sr-only">Вес в граммах</span><input data-grams="'+i+'" type="number" min="0" step="1" value="'+(x.grams||"")+'" placeholder="г"></label>':'<label><span class="sr-only">Выбрать продукт</span><select data-food="'+i+'"><option value="">Выбрать продукт…</option>'+foods.map(f=>'<option value="'+f.id+'">'+escapeHtml(f.name)+'</option>').join("")+'</select></label>'}
     <div class="food-kcal">${x.matched?x.kcal+" ккал":"—"}</div>
-    ${x.matched?'<div class="status '+(x.needsReview?"":"ok")+'">'+(x.needsReview?"Проверь порцию":"Распознано")+'</div>':'<label><span class="sr-only">Вес продукта в граммах</span><input data-unknown-grams="'+i+'" type="number" min="1" step="1" placeholder="г"></label>'}
+    ${x.matched?'<div class="status '+(x.needsReview?"":"ok")+'">'+(x.needsReview?"Проверь порцию":"Распознано")+'</div>':'<label><span class="sr-only">Вес продукта в граммах</span><input data-unknown-grams="'+i+'" type="number" min="1" step="1" placeholder="г"></label><button class="btn btn-ghost online-search-btn" data-online-search="'+i+'" type="button">Найти онлайн</button><div class="online-results" data-online-results="'+i+'"></div>'}
   </article>`).join("");
   const t=totals(draft);$("draft-kcal").textContent=Math.round(t.kcal)+" ккал";$("draft-macros").textContent=[t.p,t.f,t.c].map(v=>Math.round(v)).join(" / ")+" г";
   document.querySelectorAll("[data-grams]").forEach(input=>input.addEventListener("change",e=>{const i=Number(e.target.dataset.grams);draft[i]=recalculateItem(draft[i],e.target.value);renderDraft();}));
+
+  document.querySelectorAll("[data-online-search]").forEach(button=>button.addEventListener("click",async e=>{
+    const i=Number(e.currentTarget.dataset.onlineSearch), phrase=draft[i]?.original||draft[i]?.name;
+    const target=document.querySelector('[data-online-results="'+i+'"]');
+    target.textContent="Ищу в Open Food Facts…";
+    try{
+      const url="https://world.openfoodfacts.org/cgi/search.pl?search_terms="+encodeURIComponent(phrase)+"&search_simple=1&action=process&json=1&page_size=8&fields=product_name,brands,nutriments,code";
+      const response=await fetch(url,{headers:{Accept:"application/json"}});
+      if(!response.ok)throw new Error("Сервис вернул ошибку "+response.status);
+      const data=await response.json();
+      const results=(data.products||[]).map(p=>{
+        const n=p.nutriments||{},kcal=Number(n["energy-kcal_100g"]??(Number(n["energy-kj_100g"])/4.184));
+        return {name:p.product_name||"Без названия",brand:p.brands||"",code:p.code||"",nutrition:{kcal,p:Number(n.proteins_100g)||0,f:Number(n.fat_100g)||0,c:Number(n.carbohydrates_100g)||0}};
+      }).filter(p=>p.name!=="Без названия"&&Number.isFinite(p.nutrition.kcal)&&p.nutrition.kcal>0);
+      if(!results.length){target.textContent="Подходящих записей не найдено. Попробуй другое название или выбери продукт вручную.";return;}
+      target.innerHTML='<select data-online-choice="'+i+'"><option value="">Выбери найденный продукт…</option>'+results.map((p,j)=>'<option value="'+j+'">'+escapeHtml(p.name+(p.brand?" — "+p.brand:""))+' · '+Math.round(p.nutrition.kcal)+' ккал/100 г</option>').join("")+'</select>';
+      target.querySelector("select").addEventListener("change",ev=>{
+        const product=results[Number(ev.target.value)];if(!product)return;
+        const grams=Number(document.querySelector('[data-unknown-grams="'+i+'"]')?.value)||100;
+        draft[i]={id:String(Date.now()+i),foodId:null,name:product.name+(product.brand?" ("+product.brand+")":""),grams,unit:"г",nutritionPer100:product.nutrition,source:"Open Food Facts",matched:true,needsReview:true,quantitySource:"внешняя база · проверь этикетку",original:phrase};
+        draft[i]=recalculateItem(draft[i],grams);renderDraft();
+      });
+    }catch(err){target.textContent="Не удалось обратиться к базе: "+err.message+". Проверь подключение к интернету.";}
+  }));
+
   document.querySelectorAll("[data-food]").forEach(select=>select.addEventListener("change",e=>{
     const i=Number(e.target.dataset.food), food=foods.find(f=>f.id===e.target.value);
     if(!food)return;
