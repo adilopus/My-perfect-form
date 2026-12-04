@@ -2,7 +2,8 @@ import { parseMeal, recalculateItem } from "./food-parser.js";
 import { foods } from "./food-catalog.js";
 const $=id=>document.getElementById(id);
 let draft=[];
-let history=[];\ntry { history=JSON.parse(localStorage.getItem("mpf-meals")||"[]"); if(!Array.isArray(history)) history=[]; } catch { history=[]; }
+let history=[];
+try { history=JSON.parse(localStorage.getItem("mpf-meals")||"[]"); if(!Array.isArray(history)) history=[]; } catch { history=[]; }
 const recognitionAvailable=("SpeechRecognition" in window)||("webkitSpeechRecognition" in window);
 function totals(items){return items.reduce((a,x)=>({kcal:a.kcal+(x.kcal||0),p:a.p+(x.protein||0),f:a.f+(x.fat||0),c:a.c+(x.carbs||0)}),{kcal:0,p:0,f:0,c:0});}
 function renderDraft(){
