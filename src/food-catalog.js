@@ -1,7 +1,7 @@
 export const foods = [
   {id:"borscht",name:"Борщ домашний",aliases:["борщ","борща","борщу"],kcal:52,p:2.1,f:2.4,c:5.5,unit:"г",defaultGrams:350,needsReview:true},
   {id:"white-bread",name:"Хлеб белый",aliases:["белый хлеб","хлеб белый","кусочек хлеба","хлеб"],kcal:265,p:8.1,f:3.2,c:49,unit:"г",defaultGrams:25,needsReview:true},
-  {id:"sugar",name:"Сахар",aliases:["сахар","ложка сахара","ложки сахара"],kcal:400,p:0,f:0,c:100,unit:"г",defaultGrams:4,needsReview:false},
+  {id:"sugar",name:"Сахар",aliases:["сахар","сахара","сахаром","ложка сахара","ложки сахара"],kcal:400,p:0,f:0,c:100,unit:"г",defaultGrams:4,needsReview:false},
   {id:"tea",name:"Чай чёрный",aliases:["чай","черный чай","чёрный чай"],kcal:1,p:0,f:0,c:0.2,unit:"мл",defaultGrams:200,needsReview:false},
   {id:"chicken",name:"Куриная грудка (готовая)",aliases:["куриная грудка","куриные грудки","грудка куриная","курица"],kcal:165,p:31,f:3.6,c:0,unit:"г",defaultGrams:200,needsReview:true},
   {id:"instant-coffee",name:"Кофе растворимый без добавок",aliases:["кофе растворимый","растворимый кофе","кофе"],kcal:2,p:0.1,f:0,c:0.3,unit:"мл",defaultGrams:250,needsReview:false},
