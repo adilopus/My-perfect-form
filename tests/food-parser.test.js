@@ -21,3 +21,18 @@ test("keeps unknown phrases instead of silently omitting them",()=>{
   assert.equal(r.items.length,2);
   assert.equal(r.unmatchedCount,2);
 });
+
+test("recognizes spoken sugar quantity and conjunction-separated unknown items",()=>{
+  const tea=parseMeal("чай с двумя ложками сахара");
+  const sugar=tea.items.find(x=>x.foodId==="sugar");
+  assert.equal(sugar.grams,8);
+  const unknown=parseMeal("пирожок с капустой и стакан морса");
+  assert.equal(unknown.items.length,2);
+  assert.equal(unknown.unmatchedCount,2);
+});
+
+test("does not lose an unknown clause after a known food",()=>{
+  const r=parseMeal("яблоко 1 шт., домашняя запеканка");
+  assert.equal(r.items.length,2);
+  assert.equal(r.unmatchedCount,1);
+});
