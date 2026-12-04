@@ -17,7 +17,7 @@
 
 ## Запуск
 
-Для корректной работы модулей ES и микрофона используйте localhost или HTTPS:
+Для публикации через GitHub Pages в настройках репозитория откройте Settings → Pages и выберите Source: GitHub Actions. Workflow публикует PWA после push в main или feature-ветку. После успешного деплоя адрес будет https://adilopus.github.io/My-perfect-form/.\n\nДля локальной проверки модулей ES и микрофона используйте localhost или HTTPS:
 
 ```bash
 python -m http.server 8080
