@@ -13,5 +13,24 @@ export const foods = [
   {id:"sour-cream",name:"Сметана 20%",aliases:["сметана","ложка сметаны"],kcal:206,p:2.8,f:20,c:3.2,unit:"г",defaultGrams:20,needsReview:true},
   {id:"oatmeal",name:"Овсяная каша на воде",aliases:["овсянка","овсяная каша"],kcal:71,p:2.5,f:1.5,c:12,unit:"г",defaultGrams:250,needsReview:true},
   {id:"egg",name:"Яйцо куриное",aliases:["яйцо","яйца","яиц"],kcal:143,p:13,f:10,c:0.7,unit:"г",defaultGrams:55,needsReview:false}
+  ,
+  {id:"buckwheat",name:"Гречка варёная",aliases:["гречка","гречневая каша","гречи"],kcal:110,p:4.2,f:1.1,c:21.3,unit:"г",defaultGrams:180,needsReview:true},
+  {id:"rice",name:"Рис варёный",aliases:["рис","рисовая каша"],kcal:130,p:2.7,f:0.3,c:28,unit:"г",defaultGrams:180,needsReview:true},
+  {id:"potato",name:"Картофель отварной",aliases:["картофель","картошка","картофеля"],kcal:87,p:1.9,f:0.1,c:20.1,unit:"г",defaultGrams:180,needsReview:true},
+  {id:"pasta",name:"Макароны варёные",aliases:["макароны","паста","спагетти"],kcal:157,p:5.8,f:0.9,c:30.9,unit:"г",defaultGrams:180,needsReview:true},
+  {id:"beef",name:"Говядина готовая",aliases:["говядина","говядину","говяжье мясо"],kcal:217,p:26,f:12,c:0,unit:"г",defaultGrams:150,needsReview:true},
+  {id:"turkey",name:"Индейка готовая",aliases:["индейка","индейку","филе индейки"],kcal:135,p:29,f:1.6,c:0,unit:"г",defaultGrams:150,needsReview:true},
+  {id:"pollock",name:"Минтай готовый",aliases:["минтай","рыба минтай"],kcal:判断(0),p:23,f:1,c:0,unit:"г",defaultGrams:160,needsReview:true},
+  {id:"cottage-cheese",name:"Творог 5%",aliases:["творог","творога","творог 5%"],kcal:121,p:17,f:5,c:1.8,unit:"г",defaultGrams:150,needsReview:true},
+  {id:"banana",name:"Банан",aliases:["банан","банана","бананы"],kcal:89,p:1.1,f:0.3,c:22.8,unit:"г",defaultGrams:120,needsReview:false},
+  {id:"pear",name:"Груша",aliases:["груша","груши","грушу"],kcal:57,p:0.4,f:0.1,c:15.2,unit:"г",defaultGrams:160,needsReview:false},
+  {id:"kefir",name:"Кефир 2,5%",aliases:["кефир","кефира"],kcal:53,p:3,f:2.5,c:4,unit:"мл",defaultGrams:250,needsReview:true},
+  {id:"yogurt",name:"Йогурт натуральный",aliases:["йогурт","йогурта"],kcal:63,p:5,f:3.5,c:4.7,unit:"г",defaultGrams:150,needsReview:true},
+  {id:"milk",name:"Молоко 2,5%",aliases:["молоко","молока"],kcal:52,p:2.8,f:2.5,c:4.7,unit:"мл",defaultGrams:200,needsReview:true},
+  {id:"tomato",name:"Помидор",aliases:["помидор","помидоры","томат","томаты"],kcal:18,p:0.9,f:0.2,c:3.9,unit:"г",defaultGrams:120,needsReview:false},
+  {id:"cucumber",name:"Огурец",aliases:["огурец","огурцы","огурца"],kcal:15,p:0.7,f:0.1,c:3.6,unit:"г",defaultGrams:100,needsReview:false},
+  {id:"carrot",name:"Морковь",aliases:["морковь","морковка"],kcal:41,p:0.9,f:0.2,c:9.6,unit:"г",defaultGrams:80,needsReview:false},
+  {id:"cabbage",name:"Капуста",aliases:["капуста","капусты"],kcal:25,p:1.3,f:0.1,c:5.8,unit:"г",defaultGrams:100,needsReview:false},
+  {id:"butter",name:"Сливочное масло",aliases:["сливочное масло","масло сливочное","масло"],kcal:748,p:0.5,f:82.5,c:0.8,unit:"г",defaultGrams:10,needsReview:true}
 ];
 function marshmallowKcal(){return 326;}
