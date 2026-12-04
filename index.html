@@ -46,13 +46,12 @@
 
       <section class="section-head history-head"><div><p class="eyebrow">ПИТАНИЕ</p><h2>Сегодня в дневнике</h2></div></section>
       <section id="meal-history" class="history-list"><div class="empty-state">Пока нет записей. Добавь первый приём пищи выше.</div></section>
-      <section class="section-head" id="menu"><div><p class="eyebrow">ПЛАН ПИТАНИЯ</p><h2>Пример меню на день</h2></div><span class="today-pill">Можно менять</span></section>
-      <section class="entry-card menu-grid">
-        <article class="menu-meal"><small>ЗАВТРАК</small><b>Овсяная каша, яйца, яблоко</b><span>≈ 480 ккал</span></article>
-        <article class="menu-meal"><small>ОБЕД</small><b>Курица, гречка, овощной салат</b><span>≈ 650 ккал</span></article>
-        <article class="menu-meal"><small>ПЕРЕКУС</small><b>Творог и ягоды</b><span>≈ 260 ккал</span></article>
-        <article class="menu-meal"><small>УЖИН</small><b>Рыба, картофель, овощи</b><span>≈ 560 ккал</span></article>
-        <p class="muted menu-disclaimer">Это пример, а не назначение. Порции и состав нужно адаптировать под аппетит, предпочтения и реальные продукты.</p>
+      <section class="section-head" id="menu"><div><p class="eyebrow">ПЛАН ПИТАНИЯ</p><h2>Меню на неделю</h2></div><button class="btn btn-ghost" id="shopping-toggle" type="button">Список покупок</button></section>
+      <section class="entry-card menu-plan-card">
+        <div class="day-tabs" id="day-tabs" aria-label="Дни недели"></div>
+        <div id="day-menu" class="menu-grid"></div>
+        <p class="muted menu-disclaimer">План примерный: калорийность зависит от бренда и способа приготовления. Порции и блюда можно менять; ориентируйся на фактические продукты.</p>
+        <div id="shopping-list" class="shopping-list" hidden></div>
       </section>
 
       <section class="section-head" id="progress"><div><p class="eyebrow">АКТИВНОСТЬ И САМОЧУВСТВИЕ</p><h2>Ежедневные показатели</h2></div></section>
