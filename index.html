@@ -18,14 +18,14 @@
 
     <main>
       <section class="welcome">
-        <div><p class="eyebrow">СУББОТА, 5 ДЕКАБРЯ</p><h1>Твоя форма.<br><em>Твой темп.</em></h1><p class="muted">Последовательность важнее идеального дня.</p></div>
+        <div><p class="eyebrow">ТВОЙ ПЛАН НА СЕГОДНЯ</p><h1>Твоя форма.<br><em>Твой темп.</em></h1><p class="muted">Последовательность важнее идеального дня.</p></div>
         <div class="streak"><span>✦</span><b>День за днём</b><small>двигаемся к цели</small></div>
       </section>
 
       <section class="stats-grid" aria-label="Показатели дня">
         <article class="stat-card calories-card"><div class="card-label">КАЛОРИИ СЕГОДНЯ</div><div class="big-number" id="calories-total">0 <small>ккал</small></div><div class="progress"><span id="calorie-progress"></span></div><div class="stat-foot"><span>Цель: <b id="calorie-goal">2300</b></span><span id="calorie-left">Осталось 2300</span></div></article>
         <article class="stat-card"><div class="card-label">БЕЛОК</div><div class="big-number" id="protein-total">0 <small>г</small></div><div class="mini-progress"><span id="protein-progress"></span></div><div class="stat-foot">Цель 160 г</div></article>
-        <article class="stat-card"><div class="card-label">ТЕКУЩИЙ ВЕС</div><div class="big-number">127 <small>кг</small></div><div class="stat-foot"><span class="positive">Цель 100 кг</span></div></article>
+        <article class="stat-card"><div class="card-label">ТЕКУЩИЙ ВЕС</div><div class="big-number" id="latest-weight">— <small>кг</small></div><div class="stat-foot"><span class="positive">Записывай динамику</span></div></article>
       </section>
 
       <section class="section-head"><div><p class="eyebrow">ПИТАНИЕ</p><h2>Дневник</h2></div><span class="today-pill">Сегодня</span></section>
@@ -44,10 +44,35 @@
         <div class="totals-row"><div><small>ИТОГО</small><strong id="draft-kcal">0 ккал</strong></div><div><small>Б / Ж / У</small><strong id="draft-macros">0 / 0 / 0 г</strong></div><button class="btn btn-primary" id="save-meal" type="button">Добавить в дневник</button></div>
       </section>
 
-      <section class="section-head history-head"><div><p class="eyebrow">ТВОЙ ПРОГРЕСС</p><h2>Сегодня в дневнике</h2></div></section>
+      <section class="section-head history-head"><div><p class="eyebrow">ПИТАНИЕ</p><h2>Сегодня в дневнике</h2></div></section>
       <section id="meal-history" class="history-list"><div class="empty-state">Пока нет записей. Добавь первый приём пищи выше.</div></section>
+      <section class="section-head" id="menu"><div><p class="eyebrow">ПЛАН ПИТАНИЯ</p><h2>Пример меню на день</h2></div><span class="today-pill">Можно менять</span></section>
+      <section class="entry-card menu-grid">
+        <article class="menu-meal"><small>ЗАВТРАК</small><b>Овсяная каша, яйца, яблоко</b><span>≈ 480 ккал</span></article>
+        <article class="menu-meal"><small>ОБЕД</small><b>Курица, гречка, овощной салат</b><span>≈ 650 ккал</span></article>
+        <article class="menu-meal"><small>ПЕРЕКУС</small><b>Творог и ягоды</b><span>≈ 260 ккал</span></article>
+        <article class="menu-meal"><small>УЖИН</small><b>Рыба, картофель, овощи</b><span>≈ 560 ккал</span></article>
+        <p class="muted menu-disclaimer">Это пример, а не назначение. Порции и состав нужно адаптировать под аппетит, предпочтения и реальные продукты.</p>
+      </section>
+
+      <section class="section-head" id="progress"><div><p class="eyebrow">АКТИВНОСТЬ И САМОЧУВСТВИЕ</p><h2>Ежедневные показатели</h2></div></section>
+      <section class="entry-card checkin-card">
+        <div class="checkin-grid">
+          <label>Вес, кг<input id="weight-input" type="number" min="30" max="300" step="0.1" placeholder="Например, 126.5"></label>
+          <label>Шаги<input id="steps-input" type="number" min="0" max="100000" step="100" placeholder="Например, 6500"></label>
+          <label>Тренировка, минут<input id="workout-input" type="number" min="0" max="600" step="5" placeholder="Например, 30"></label>
+          <label>Сон, часов<input id="sleep-input" type="number" min="0" max="24" step="0.5" placeholder="Например, 7.5"></label>
+          <label>Вода, мл<input id="water-input" type="number" min="0" max="10000" step="100" placeholder="Например, 1800"></label>
+          <label>Талия, см<input id="waist-input" type="number" min="30" max="250" step="0.5" placeholder="Необязательно"></label>
+        </div>
+        <label class="notes-label">Самочувствие / заметка<textarea id="checkin-note" rows="2" placeholder="Как прошёл день?"></textarea></label>
+        <div class="entry-actions"><button class="btn btn-primary" id="save-checkin" type="button">Сохранить показатели</button></div>
+        <p class="voice-status" id="checkin-status" aria-live="polite">Показатели сохраняются на этом устройстве.</p>
+      </section>
+      <section class="section-head"><div><p class="eyebrow">ИСТОРИЯ</p><h2>Последние отметки</h2></div><button class="btn btn-ghost" id="export-data" type="button">Экспорт данных</button></section>
+      <section id="checkin-history" class="history-list"><div class="empty-state">Пока нет ежедневных отметок.</div></section>
     </main>
-    <nav class="bottom-nav" aria-label="Основная навигация"><a class="active" href="#"><span>◉</span>Главная</a><a href="#meal-history"><span>☷</span>Дневник</a><a href="#meal-input"><span>＋</span>Добавить</a><a href="#progress"><span>↗</span>Прогресс</a></nav>
+    <nav class="bottom-nav" aria-label="Основная навигация"><a class="active" href="#"><span>◉</span>Главная</a><a href="#meal-history"><span>☷</span>Дневник</a><a href="#menu"><span>▤</span>Меню</a><a href="#progress"><span>↗</span>Прогресс</a></nav>
   </div>
   <script type="module" src="src/app.js"></script>
 </body>
