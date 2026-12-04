@@ -3,7 +3,7 @@ const words={"один":1,"одна":1,"одно":1,"два":2,"две":2,"тр�
 const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ").trim();
 const num=s=>words[s]??Number(String(s).replace(",","."));
 function quantity(text,alias,food){
- const at=text.indexOf(alias), before=text.slice(0,at), after=text.slice(at+alias.length);
+ const at=text.indexOf(alias), before=text.slice(0,at), after=text.slice(at+alias.length).replace(/^[\\s—–:-]+/,"");
  const re=/(\d+(?:[.,]\d+)?|один|одна|одно|два|две|три|четыре|пять)\s*(?:шт\.?|штук[аи]?|кусоч(?:ек|ка)|круж(?:ка|ки|ек)|стакан(?:а|ов)?|чаш(?:ка|ки))?\s*$/;
  const rb=/^\s*(\d+(?:[.,]\d+)?|один|одна|одно|два|две|три|четыре|пять)\s*(?:шт\.?|штук[аи]?|кусоч(?:ек|ка)|круж(?:ка|ки|ек)|стакан(?:а|ов)?|чаш(?:ка|ки))?/;
  const m=before.match(re)||after.match(rb), count=m?num(m[1]):1;
