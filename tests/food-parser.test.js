@@ -1,0 +1,23 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { parseMeal } from "../src/food-parser.js";
+
+test("does not drop common breakfast foods",()=>{
+  const r=parseMeal("Сырник — 1 шт., булочка с маком — 1 шт., чай с сахаром, зефир — 3 шт.");
+  assert.equal(r.items.length,4);
+  assert.deepEqual(r.items.map(x=>x.name),["Сырник","Булочка с маком","Чай чёрный","Зефир"]);
+  assert.equal(r.unmatchedCount,0);
+});
+
+test("parses quantities and compound meal",()=>{
+  const r=parseMeal("2 куриные грудки по 200 грамм, 2 кружки кофе растворимого с сахаром, сыр гойя твердый — 100 грамм и яблоко 1 шт.");
+  assert.ok(r.items.some(x=>x.foodId==="chicken"&&x.grams===400));
+  assert.ok(r.items.some(x=>x.foodId==="gouda"&&x.grams===100));
+  assert.ok(r.items.some(x=>x.foodId==="apple"));
+});
+
+test("keeps unknown phrases instead of silently omitting them",()=>{
+  const r=parseMeal("пирожок с капустой и стакан морса");
+  assert.equal(r.items.length,2);
+  assert.equal(r.unmatchedCount,2);
+});
