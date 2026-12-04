@@ -7,3 +7,6 @@
 @media(max-width:390px){.menu-grid,.checkin-grid{grid-template-columns:1fr}}
 
 .backup-actions{display:flex;gap:8px}
+
+.day-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 15px}.day-tab{border:1px solid var(--line);border-radius:11px;padding:9px 13px;background:#151b15;color:var(--muted);font:700 11px 'DM Sans';cursor:pointer;white-space:nowrap}.day-tab.active{background:var(--lime);color:#182015;border-color:var(--lime)}.menu-plan-card .menu-grid{margin-top:4px}.menu-plan-card .menu-meal{min-height:120px}.shopping-list{margin-top:18px;padding:17px;border-radius:15px;background:#141a14;border:1px solid #3a4637}.shopping-list h3{margin:0;font:700 17px Manrope}.shopping-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}.shopping-items label{display:flex;align-items:center;gap:8px;padding:9px;border-radius:9px;background:#202820;font-size:11px;color:var(--muted)}.shopping-items label span{flex:1}.shopping-items label b{color:var(--text);font-size:10px}.shopping-items input{accent-color:var(--lime)}
+@media(max-width:700px){.shopping-items{grid-template-columns:1fr}}
