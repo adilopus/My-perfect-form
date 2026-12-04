@@ -29,5 +29,5 @@ export function parseMeal(input){
  for(const phrase of unknown)items.push({id:String(Date.now()+items.length),name:phrase,grams:0,kcal:0,protein:0,fat:0,carbs:0,matched:false,needsReview:true,quantitySource:"не удалось определить",original:phrase});
  return {items,unmatchedCount:unknown.length};
 }
-export function recalculateItem(item,grams){const f=foods.find(x=>x.id===item.foodId);if(!f)return {...item,grams:Number(grams)||0};const g=Number(grams)||0,k=g/100;return {...item,grams:g,kcal:Math.round(f.kcal*k),protein:round(f.p*k),fat:round(f.f*k),carbs:round(f.c*k)};}
+export function recalculateItem(item,grams){const f=foods.find(x=>x.id===item.foodId);const n=f?{kcal:f.kcal,p:f.p,f:f.f,c:f.c}:item.nutritionPer100;if(!n)return {...item,grams:Number(grams)||0};const g=Number(grams)||0,k=g/100;return {...item,grams:g,kcal:Math.round(n.kcal*k),protein:round(n.p*k),fat:round(n.f*k),carbs:round(n.c*k)};}
 function round(n){return Math.round(n*10)/10;}
