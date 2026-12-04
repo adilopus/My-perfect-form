@@ -4,8 +4,8 @@ import { parseMeal } from "../src/food-parser.js";
 
 test("does not drop common breakfast foods",()=>{
   const r=parseMeal("Сырник — 1 шт., булочка с маком — 1 шт., чай с сахаром, зефир — 3 шт.");
-  assert.equal(r.items.length,4);
-  assert.deepEqual(r.items.map(x=>x.name),["Сырник","Булочка с маком","Чай чёрный","Зефир"]);
+  assert.equal(r.items.length,5);
+  assert.deepEqual(r.items.map(x=>x.name),["Сырник","Булочка с маком","Чай чёрный","Сахар","Зефир"]);
   assert.equal(r.unmatchedCount,0);
 });
 
