@@ -148,7 +148,7 @@ $("import-file").addEventListener("change",async e=>{
   history=payload.meals;checkins=payload.checkins;if(payload.waterLog&&typeof payload.waterLog==="object")waterLog=payload.waterLog;if(Number.isFinite(Number(payload.waterGoal)))waterGoal=Number(payload.waterGoal);if(payload.reminderSettings&&typeof payload.reminderSettings==="object")reminderSettings={...reminderSettings,...payload.reminderSettings};if(Array.isArray(payload.recipes))localStorage.setItem("mpf-recipes",JSON.stringify(payload.recipes));if(Array.isArray(payload.favoriteFoods))localStorage.setItem("mpf-favorite-foods",JSON.stringify(payload.favoriteFoods));if(Array.isArray(payload.favoriteMeals))localStorage.setItem("mpf-favorite-meals",JSON.stringify(payload.favoriteMeals));
   localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));localStorage.setItem("mpf-water",JSON.stringify(waterLog));localStorage.setItem("mpf-water-goal",String(waterGoal));localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));
   renderHistory();updateStats();renderCheckins();renderWeeklyReview();renderWater();loadReminderSettings();
-initSmartDiary({getHistory:()=>history,setHistory:value=>{history=value;localStorage.setItem("mpf-meals",JSON.stringify(history));},refresh:()=>{renderHistory();updateStats();renderWeeklyReview();}});$("checkin-status").textContent="Резервная копия восстановлена.";
+window.refreshSmartDiary?.();$("checkin-status").textContent="Резервная копия восстановлена.";
  }catch(err){$("checkin-status").textContent="Не удалось импортировать файл: "+err.message;}
  e.target.value="";
 });
