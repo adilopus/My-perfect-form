@@ -3,6 +3,7 @@ import { foods } from "./food-catalog.js";
 import { weekMenu } from "./menu.js";
 import { calculateTargets } from "./targets.js";
 import { buildWeeklyInsights } from "./insights.js";
+import { initSmartDiary } from "./smart-diary.js";
 const $=id=>document.getElementById(id);
 let draft=[];
 let history=[];
@@ -146,7 +147,8 @@ $("import-file").addEventListener("change",async e=>{
   if(!confirm("Заменить текущую историю питания и отметок данными из резервной копии?"))return;
   history=payload.meals;checkins=payload.checkins;if(payload.waterLog&&typeof payload.waterLog==="object")waterLog=payload.waterLog;if(Number.isFinite(Number(payload.waterGoal)))waterGoal=Number(payload.waterGoal);if(payload.reminderSettings&&typeof payload.reminderSettings==="object")reminderSettings={...reminderSettings,...payload.reminderSettings};
   localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));localStorage.setItem("mpf-water",JSON.stringify(waterLog));localStorage.setItem("mpf-water-goal",String(waterGoal));localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));
-  renderHistory();updateStats();renderCheckins();renderWeeklyReview();renderWater();loadReminderSettings();$("checkin-status").textContent="Резервная копия восстановлена.";
+  renderHistory();updateStats();renderCheckins();renderWeeklyReview();renderWater();loadReminderSettings();
+initSmartDiary({getHistory:()=>history,setHistory:value=>{history=value;localStorage.setItem("mpf-meals",JSON.stringify(history));},refresh:()=>{renderHistory();updateStats();renderWeeklyReview();}});$("checkin-status").textContent="Резервная копия восстановлена.";
  }catch(err){$("checkin-status").textContent="Не удалось импортировать файл: "+err.message;}
  e.target.value="";
 });
