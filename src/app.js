@@ -67,6 +67,7 @@ function updateStats(){
  $("calorie-progress").style.width=calorieGoal?Math.min(100,t.kcal/calorieGoal*100)+"%":"0%";
  $("protein-progress").style.width=proteinGoal?Math.min(100,t.p/proteinGoal*100)+"%":"0%";
  $("calorie-left").textContent=calorieGoal?(t.kcal<=calorieGoal?"Осталось "+Math.max(0,calorieGoal-Math.round(t.kcal)):"Выше ориентира на "+Math.round(t.kcal-calorieGoal)):"Настрой план";
+ renderMacroChart();
 }
 function renderProfile(){
  if(!activeTargets){$("profile-state").textContent="Не настроено";return;}
@@ -117,6 +118,29 @@ renderMenu();
 
 let checkins=[];
 try { checkins=JSON.parse(localStorage.getItem("mpf-checkins")||"[]"); if(!Array.isArray(checkins)) checkins=[]; } catch { checkins=[]; }
+
+function renderMacroChart(){
+ const host=$("macro-chart");if(!host)return;
+ const t=totals(history.filter(m=>new Date(m.date).toDateString()===new Date().toDateString()).flatMap(m=>m.items));
+ const kcal=[t.p*4,t.f*9,t.c*4],total=kcal.reduce((a,b)=>a+b,0);
+ if(!total){host.innerHTML='<div class="empty-state">Добавь продукты в дневник — здесь появится распределение Б / Ж / У.</div>';return;}
+ const pct=kcal.map(v=>v/total*100),a=pct[0],b=pct[1],c=pct[2];
+ host.innerHTML='<div class="macro-donut" style="background:conic-gradient(#c5f36b 0 '+a+'%,#e6b45e '+a+'% '+(a+b)+'%,#6bcbd4 '+(a+b)+'% 100%)"><b>'+Math.round(total)+'<small> ккал</small></b></div><div class="macro-legend">'+[['Белки',t.p,a,'#c5f36b'],['Жиры',t.f,b,'#e6b45e'],['Углеводы',t.c,c,'#6bcbd4']].map(x=>'<div class="macro-legend-row"><span><i class="macro-dot" style="background:'+x[3]+'"></i>'+x[0]+'</span><b>'+Math.round(x[1])+' г <small>· '+Math.round(x[2])+'%</small></b></div>').join('')+'</div>';
+}
+function renderProgressCharts(){
+ const draw=(id,records,key,unit)=>{
+  const host=$(id);if(!host)return;
+  const rows=records.filter(x=>Number(x[key])>0).slice(0,14).reverse();
+  if(rows.length<2){host.innerHTML='<div class="chart-empty">Нужно минимум две отметки, чтобы построить динамику.</div>';return;}
+  const vals=rows.map(x=>Number(x[key])),min=Math.min(...vals),max=Math.max(...vals),span=max-min||1,w=520,h=150,pad=24;
+  const pts=vals.map((v,i)=>[pad+i*(w-2*pad)/(vals.length-1),h-pad-((v-min)/span)*(h-2*pad)]);
+  const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const labels=rows.map((r,i)=>'<text class="chart-label" x="'+pts[i][0]+'" y="145" text-anchor="middle">'+new Date(r.date).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})+'</text>').join('');
+  host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="График '+(key==='weight'?'веса':'тренировок')+'"><line class="chart-axis" x1="20" y1="25" x2="500" y2="25"/><line class="chart-axis" x1="20" y1="120" x2="500" y2="120"/><path class="chart-line" d="'+line+'"/>'+pts.map(p=>'<circle class="chart-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join('')+labels+'</svg><div class="chart-caption">Последняя отметка: <b>'+vals[vals.length-1]+' '+unit+'</b> · диапазон '+Math.min(...vals)+'–'+Math.max(...vals)+' '+unit+'</div>';
+ };
+ draw("weight-chart",checkins,"weight","кг");
+ draw("workout-chart",checkins,"workout","мин");
+}
 function renderWeeklyReview(){
  const r=buildWeeklyInsights(checkins,history);$("review-days").textContent=r.trackedDays+" / 7";$("review-calories").textContent=r.averageCalories===null?"—":r.averageCalories+" ккал";$("review-weight").textContent=r.weightChange===null?"Нужно больше данных":(r.weightChange>0?"+":"")+r.weightChange+" кг";$("review-message").textContent=r.message;
 }
@@ -125,6 +149,7 @@ function renderCheckins(){
  if(!checkins.length){el.innerHTML='<div class="empty-state">Пока нет ежедневных отметок.</div>';$("latest-weight").innerHTML='— <small>кг</small>';return;}
  el.innerHTML=checkins.slice(0,10).map(x=>'<article class="history-item"><div><b>'+escapeHtml(new Date(x.date).toLocaleDateString("ru-RU"))+'</b><small>'+[x.steps?x.steps+" шагов":"",x.sleep?x.sleep+" ч сна":"",x.workout?x.workout+" мин тренировки":"",x.waist?x.waist+" см талия":""].filter(Boolean).join(" · ")+'</small></div><div class="history-kcal">'+(x.weight?x.weight+" кг":"Отметка")+'</div></article>').join("");
  const latest=checkins.find(x=>x.weight);$("latest-weight").innerHTML=(latest?latest.weight:"—")+' <small>кг</small>';
+ renderProgressCharts();
 }
 $("save-checkin").addEventListener("click",()=>{
  const value=id=>$(id).value.trim();
@@ -165,7 +190,7 @@ const localDay=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth
 let waterLog={};try{waterLog=JSON.parse(localStorage.getItem("mpf-water")||"{}");if(!waterLog||typeof waterLog!=="object")waterLog={};}catch{waterLog={};}
 let waterGoal=Number(localStorage.getItem("mpf-water-goal"))||2000;
 function waterToday(){return Number(waterLog[localDay()]||0);}
-function renderWater(){const amount=waterToday();$("water-total").textContent=amount.toLocaleString("ru-RU");$("water-goal-label").textContent=waterGoal.toLocaleString("ru-RU");$("water-progress").style.width=Math.min(100,amount/waterGoal*100)+"%";if($("water-goal-input"))$("water-goal-input").value=waterGoal;renderWaterHistory();}
+function renderWater(){const amount=waterToday();$("water-total").textContent=amount.toLocaleString("ru-RU");$("water-goal-label").textContent=waterGoal.toLocaleString("ru-RU");const progress=Math.min(100,amount/waterGoal*100);$("water-progress").style.width=progress+"%";const fill=$("water-person-fill");if(fill)fill.setAttribute("y",String(220-220*progress/100));if($("water-game-percent"))$("water-game-percent").textContent=Math.round(progress)+"%";if($("water-game-label"))$("water-game-label").textContent=progress>=100?"Цель на сегодня достигнута!":progress>=50?"Уже больше половины!":amount?"Хороший старт — продолжай!":"Начни с первого стакана";if($("water-goal-input"))$("water-goal-input").value=waterGoal;renderWaterHistory();}
 function renderWaterHistory(){const el=$("water-history");if(!el)return;const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");return {key,label:d.toLocaleDateString("ru-RU",{weekday:"short"}),amount:Number(waterLog[key]||0)};});el.innerHTML=days.map(x=>`<div class="water-day"><div class="water-day-bar"><span style="height:${Math.min(100,x.amount/waterGoal*100)}%"></span></div><b>${x.amount?Math.round(x.amount):"—"}</b><small>${x.label}</small></div>`).join("");}
 function addWater(amount){if(!Number.isFinite(amount)||amount<=0||amount>2000)return;waterLog[localDay()]=waterToday()+Math.round(amount);localStorage.setItem("mpf-water",JSON.stringify(waterLog));renderWater();$("water-status").textContent="Добавлено "+Math.round(amount)+" мл. Отлично!";}
 document.querySelectorAll("[data-water-add]").forEach(b=>b.addEventListener("click",()=>addWater(Number(b.dataset.waterAdd))));
