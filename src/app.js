@@ -10,6 +10,65 @@ let draft=[];
 let history=[];
 try { history=JSON.parse(localStorage.getItem("mpf-meals")||"[]"); if(!Array.isArray(history)) history=[]; } catch { history=[]; }
 const recognitionAvailable=("SpeechRecognition" in window)||("webkitSpeechRecognition" in window);
+function bindVoiceInput(buttonId,inputId,statusId){
+ const button=$(buttonId),input=$(inputId),status=$(statusId);
+ if(!button||!input||!status)return;
+ let recognition=null,baseText="",hadError=false;
+ const iconMic='<svg class="voice-button-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4m-4 0h8"/></svg>';
+ const iconStop='<svg class="voice-button-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+ function setState(listening){
+  button.classList.toggle("is-listening",listening);
+  button.setAttribute("aria-pressed",String(listening));
+  button.innerHTML=(listening?iconStop:iconMic)+'<span>'+(listening?"Остановить":"Надиктовать")+'</span>';
+ }
+ function stop(){if(recognition){try{recognition.stop();}catch{} }}
+ button.addEventListener("click",()=>{
+  if(recognition){status.textContent="Завершаю запись…";stop();return;}
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Speech){
+   status.textContent="Голосовой ввод в этом браузере недоступен. Нажми на поле текста, затем на микрофон клавиатуры Android. Удерживать кнопку не нужно.";
+   input.focus();return;
+  }
+  try{
+   recognition=new Speech();hadError=false;baseText=input.value.trim();
+   recognition.lang="ru-RU";recognition.interimResults=true;recognition.continuous=true;
+   setState(true);status.textContent="Подключаю микрофон… Нажми «Остановить», когда закончишь говорить.";
+   recognition.onstart=()=>{status.textContent="🔴 Идёт запись. Говори — текст будет появляться здесь. Нажми «Остановить», когда закончишь.";};
+   recognition.onaudiostart=()=>{status.textContent="🔴 Микрофон включён. Слушаю…";};
+   recognition.onspeechstart=()=>{status.textContent="🔴 Слышу речь — распознаю текст…";};
+   recognition.onresult=e=>{
+    let finalText="",interimText="";
+    for(let i=0;i<e.results.length;i++){
+     const part=e.results[i][0]?.transcript||"";
+     if(e.results[i].isFinal)finalText+=part+" ";else interimText+=part+" ";
+    }
+    const spoken=(finalText+interimText).trim();
+    input.value=[baseText,spoken].filter(Boolean).join(baseText&&spoken?" ":"");
+    if(spoken)status.textContent="🔴 Распознано: "+spoken+(interimText?"…":"");
+   };
+   recognition.onnomatch=()=>{status.textContent="Не разобрал речь. Попробуй сказать чуть медленнее или используй микрофон клавиатуры.";};
+   recognition.onerror=e=>{
+    hadError=true;
+    const messages={"not-allowed":"Нет доступа к микрофону. Разреши его для сайта в настройках браузера.","service-not-allowed":"Браузер запретил голосовой сервис. Используй микрофон клавиатуры.","no-speech":"Не услышал речь. Нажми «Надиктовать» и попробуй ещё раз.","audio-capture":"Не удалось подключить микрофон. Проверь разрешение и подключение устройства.","network":"Сервис распознавания речи недоступен. Проверь сеть или используй микрофон клавиатуры.","aborted":"Запись остановлена."};
+    status.textContent=messages[e.error]||("Ошибка голосового ввода: "+e.error+". Можно использовать микрофон клавиатуры.");
+   };
+   recognition.onend=()=>{
+    recognition=null;setState(false);
+    if(!hadError){
+     const added=input.value.trim().length>baseText.length;
+     status.textContent=added?"Запись завершена. Проверь текст и нажми «Разобрать запись» или «Сохранить активность».":"Запись завершена, но текст не распознан. Попробуй ещё раз или используй микрофон клавиатуры.";
+    }
+   };
+   recognition.start();
+  }catch(err){
+   recognition=null;setState(false);
+   status.textContent="Не удалось запустить микрофон. Разреши доступ к нему в браузере и попробуй снова.";
+  }
+ });
+}
+bindVoiceInput("voice-button","meal-input","voice-status");
+bindVoiceInput("workout-voice","workout-description","workout-status");
+
 function totals(items){return items.reduce((a,x)=>({kcal:a.kcal+(x.kcal||0),p:a.p+(x.protein||0),f:a.f+(x.fat||0),c:a.c+(x.carbs||0)}),{kcal:0,p:0,f:0,c:0});}
 function renderDraft(){
   $("results-section").hidden=!draft.length;
@@ -89,17 +148,6 @@ $("profile-form").addEventListener("submit",e=>{
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("analyze-button").addEventListener("click",analyze);$("save-meal").addEventListener("click",save);renderHistory();updateStats();
-$("voice-button").addEventListener("click",()=>{
-  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!Speech){$("voice-status").textContent="Распознавание речи в этом браузере недоступно. Нажми микрофон на клавиатуре Android — диктовка попадёт в это же поле."; $("meal-input").focus();return;}
-  const rec=new Speech();rec.lang="ru-RU";rec.interimResults=true;rec.continuous=false;
-  $("voice-status").textContent="Слушаю… Говори естественно, перечисляя продукты и количество.";
-  rec.onresult=e=>{let text="";for(let i=0;i<e.results.length;i++)text+=e.results[i][0].transcript+" ";$("meal-input").value=text.trim();};
-  rec.onerror=e=>$("voice-status").textContent="Не удалось распознать речь ("+e.error+"). Можно воспользоваться диктовкой клавиатуры.";
-  rec.onend=()=>{$("voice-status").textContent=$("meal-input").value?"Речь распознана. Нажми «Разобрать запись» и проверь продукты.":"Запись завершена. Если текст не появился, используй микрофон клавиатуры.";};
-  try{rec.start();}catch{$("voice-status").textContent="Не удалось запустить микрофон. Проверь разрешение браузера.";}
-});
-
 
 let selectedMenuDay=0;
 function ingredientUnit(name){if(name==="Яйца")return "шт";if(name==="Молоко"||name==="Кефир")return "мл";return "г";}
@@ -142,16 +190,7 @@ $("save-workout").addEventListener("click",()=>{
  $("workout-description").value="";renderWorkoutHistory();
  $("workout-status").textContent="Тренировка сохранена"+(record.duration?" · "+record.duration+" минут":"")+".";
 });
-$("workout-voice").addEventListener("click",()=>{
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){$("workout-status").textContent="Встроенная запись речи недоступна. Нажми микрофон на клавиатуре Android — текст попадёт в поле."; $("workout-description").focus();return;}
- const rec=new Speech();rec.lang="ru-RU";rec.interimResults=true;rec.continuous=false;
- $("workout-status").textContent="Слушаю… Расскажи, какую тренировку или активность выполнил.";
- rec.onresult=e=>{let transcript="";for(let i=0;i<e.results.length;i++)transcript+=e.results[i][0].transcript+" ";$("workout-description").value=transcript.trim();};
- rec.onerror=e=>$("workout-status").textContent="Не удалось распознать речь ("+e.error+"). Можно воспользоваться микрофоном клавиатуры.";
- rec.onend=()=>{$("workout-status").textContent=$("workout-description").value?"Речь распознана. Проверь текст и нажми «Добавить тренировку».":"Запись завершена. Если текст не появился, используй микрофон клавиатуры.";};
- try{rec.start();}catch{$("workout-status").textContent="Не удалось запустить микрофон. Проверь разрешение браузера.";}
-});
+
 function renderMacroChart(){
  const host=$("macro-chart");if(!host)return;
  const t=totals(history.filter(m=>new Date(m.date).toDateString()===new Date().toDateString()).flatMap(m=>m.items));
@@ -237,10 +276,26 @@ let lastWaterReminder=Number(localStorage.getItem("mpf-last-water-reminder"))||0
 $("save-reminders").addEventListener("click",async()=>{const enabled=$("water-reminders").checked,start=$("reminder-start").value,end=$("reminder-end").value,interval=Number($("water-reminder-interval").value);if(!start||!end||start>=end){$("notification-status").textContent="Время окончания должно быть позже времени начала.";return;}if(enabled){if(!("Notification" in window)){$("notification-status").textContent="Этот браузер не поддерживает системные уведомления.";return;}const permission=await Notification.requestPermission();if(permission!=="granted"){$("notification-status").textContent="Разрешение не предоставлено. Разреши уведомления в настройках браузера и попробуй снова.";return;}}reminderSettings={enabled,interval,start,end};localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));loadReminderSettings();});
 function checkWaterReminder(){if(!reminderSettings.enabled||!window.Notification||Notification.permission!=="granted")return;const now=new Date(),hhmm=now.toTimeString().slice(0,5);if(hhmm<reminderSettings.start||hhmm>=reminderSettings.end)return;if(Date.now()-lastWaterReminder<reminderSettings.interval*60000)return;lastWaterReminder=Date.now();localStorage.setItem("mpf-last-water-reminder",String(lastWaterReminder));new Notification("My Perfect Form",{body:"Небольшая пауза: если хочется, выпей воды и отметь её в дневнике."});}
 setInterval(checkWaterReminder,60000);
-function showAppView(name){const profile=name==="profile";$("home-view").hidden=profile;$("profile-view").hidden=!profile;document.querySelectorAll(".bottom-nav a").forEach(a=>a.classList.toggle("active",profile?a.dataset.view==="profile":a.dataset.view==="home"));if(profile){renderProfile();loadReminderSettings();window.scrollTo({top:0,behavior:"smooth"});}}
-document.querySelectorAll(".bottom-nav a[data-view]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showAppView(a.dataset.view);}));
-document.querySelectorAll(".bottom-nav a[data-home-target]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showAppView("home");setTimeout(()=>$(a.dataset.homeTarget).scrollIntoView({behavior:"smooth",block:"start"}),50);document.querySelectorAll(".bottom-nav a").forEach(x=>x.classList.toggle("active",x===a));}));
-$("profile-shortcut").addEventListener("click",()=>showAppView("profile"));
+function showAppView(name){
+ const profile=name==="profile-view"||name==="profile";
+ $("home-view").hidden=profile;$("profile-view").hidden=!profile;
+ document.querySelectorAll(".bottom-nav [data-route]").forEach(b=>b.classList.toggle("active",b.dataset.route===(profile?"profile-view":"home-view")));
+ if(profile){renderProfile();loadReminderSettings();window.scrollTo({top:0,behavior:"smooth"});}
+}
+function navigateTo(target){
+ if(target==="profile-view"){showAppView("profile-view");return;}
+ showAppView("home-view");
+ if(target==="home-view"){window.scrollTo({top:0,behavior:"smooth"});return;}
+ const element=$(target);
+ if(element)window.setTimeout(()=>element.scrollIntoView({behavior:"smooth",block:"start"}),80);
+ document.querySelectorAll(".bottom-nav [data-route]").forEach(b=>b.classList.toggle("active",b.dataset.route===target));
+}
+$("bottom-nav").addEventListener("click",e=>{
+ const button=e.target.closest("[data-route]");if(!button)return;
+ e.preventDefault();navigateTo(button.dataset.route);
+});
+$("brand-home").addEventListener("click",e=>{e.preventDefault();navigateTo("home-view");});
+$("profile-shortcut").addEventListener("click",()=>navigateTo("profile-view"));
 renderWater();loadReminderSettings();
 
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
