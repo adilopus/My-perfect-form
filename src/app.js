@@ -73,7 +73,7 @@ function renderProfile(){
  $("profile-sex").value=p.sex;$("profile-age").value=p.age;$("profile-height").value=p.height;$("profile-weight").value=p.weight;$("profile-activity").value=p.activity;$("profile-pace").value=String(p.pace);
  $("profile-state").textContent="План настроен";
  $("target-summary").hidden=false;
- $("target-summary").innerHTML='<div class="target-metrics"><div><small>ПОДДЕРЖАНИЕ</small><b>'+t.maintenance+' ккал</b></div><div><small>ОРИЕНТИР НА ДЕНЬ</small><b>'+t.calories+' ккал</b></div><div><small>БЕЛОК</small><b>'+t.protein+' г</b></div><div><small>ЖИРЫ</small><b>'+t.fat+' г</b></div><div><small>УГЛЕВОДЫ</small><b>'+t.carbs+' г</b></div></div><p class="muted">Расчётная скорость — около '+t.weeklyRateKg+' кг в неделю. '+(t.paceCapped?'Запрошенный дефицит ограничен 20% от расчётного поддержания. ':'')+'Смотри на среднюю динамику за 3–4 недели, а не на отдельные взвешивания.</p>';
+ $("target-summary").innerHTML='<div class="target-metrics"><div><small>ПОДДЕРЖАНИЕ</small><b>'+t.maintenance+' ккал</b></div><div><small>ОРИЕНТИР НА ДЕНЬ</small><b>'+t.calories+' ккал</b></div><div><small>БЕЛОК</small><b>'+t.protein+' г</b></div><div><small>ЖИРЫ</small><b>'+t.fat+' г</b></div><div><small>УГЛЕВОДЫ</small><b>'+t.carbs+' г</b></div></div><p class="muted">Расчётная скорость — около '+t.weeklyRateKg+' кг в неделю. Белок и жиры ориентировочно рассчитаны по референсной массе '+t.macroReferenceWeight+' кг. '+(t.paceCapped?'Запрошенный дефицит ограничен 20% от расчётного поддержания. ':'')+'Смотри на среднюю динамику за 3–4 недели, а не на отдельные взвешивания.</p>';
 }
 $("profile-form").addEventListener("submit",e=>{
  e.preventDefault();
