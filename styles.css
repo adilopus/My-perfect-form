@@ -67,3 +67,10 @@
 @media(max-width:700px){.bottom-nav{gap:0;justify-content:space-around;padding-left:8px;padding-right:8px}.bottom-nav button{min-width:0;flex:1;padding:5px 2px;font-size:10px}.voice-button{min-width:0}.entry-actions .voice-button{flex:1}}
 
 .mic-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Navigation sizing fix: SVG icons and text labels must use separate scales. */
+.bottom-nav button{grid-template-rows:22px auto;min-height:56px;gap:3px}
+.bottom-nav button>svg{width:21px;height:21px;display:block}
+.bottom-nav button>span{font-size:10px;line-height:1.2;white-space:nowrap}
+@media(max-width:700px){.bottom-nav{align-items:stretch;min-height:64px}.bottom-nav button{min-height:48px;grid-template-rows:21px auto;padding:4px 2px}.bottom-nav button>span{font-size:10px}}
