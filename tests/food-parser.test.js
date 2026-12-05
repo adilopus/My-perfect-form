@@ -44,3 +44,10 @@ test("does not hide an unknown ingredient mixed with recognized foods",()=>{
   assert.ok(r.items.some(x=>!x.matched&&x.original==="медом"));
   assert.equal(r.unmatchedCount,1);
 });
+
+test("does not add ingredients explicitly excluded by the user",()=>{
+  const r=parseMeal("кофе без сахара");
+  assert.ok(r.items.some(x=>x.foodId==="instant-coffee"));
+  assert.ok(!r.items.some(x=>x.foodId==="sugar"));
+  assert.equal(r.unmatchedCount,0);
+});
