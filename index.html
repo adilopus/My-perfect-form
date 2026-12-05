@@ -22,9 +22,26 @@
         <div class="streak"><span>✦</span><b>День за днём</b><small>двигаемся к цели</small></div>
       </section>
 
+      <section class="entry-card profile-card" id="profile">
+        <div class="section-head profile-heading"><div><p class="eyebrow">ТВОИ ОРИЕНТИРЫ</p><h2>Настроим план под тебя</h2><p class="muted">Расчёт стартовой оценки энергозатрат. Не диета по шаблону — ориентир, который можно корректировать по динамике.</p></div><span class="today-pill" id="profile-state">Не настроено</span></div>
+        <form id="profile-form">
+          <div class="profile-grid">
+            <label>Пол для формулы<select id="profile-sex"><option value="male">Мужской</option><option value="female">Женский</option></select></label>
+            <label>Возраст, лет<input id="profile-age" type="number" min="18" max="100" required placeholder="35"></label>
+            <label>Рост, см<input id="profile-height" type="number" min="130" max="230" required placeholder="180"></label>
+            <label>Текущий вес, кг<input id="profile-weight" type="number" min="35" max="300" step="0.1" required placeholder="Например, 100"></label>
+            <label>Активность<select id="profile-activity"><option value="low">Преимущественно сидячая</option><option value="light" selected>Небольшая активность</option><option value="moderate">Умеренная активность</option><option value="high">Высокая активность</option></select></label>
+            <label>Темп снижения веса<select id="profile-pace"><option value="0.0025">Спокойный · около 0,25% в неделю</option><option value="0.005" selected>Умеренный · около 0,5% в неделю</option><option value="0.0075">Более быстрый · до 0,75% в неделю</option></select></label>
+          </div>
+          <div class="entry-actions"><button class="btn btn-primary" type="submit">Рассчитать мои ориентиры</button></div>
+          <p class="voice-status" id="profile-status" aria-live="polite">Можно начать без профиля: приложение продолжит вести дневник. Персональные цели появятся после настройки.</p>
+        </form>
+        <div class="target-summary" id="target-summary" hidden></div>
+      </section>
+
       <section class="stats-grid" aria-label="Показатели дня">
-        <article class="stat-card calories-card"><div class="card-label">КАЛОРИИ СЕГОДНЯ</div><div class="big-number" id="calories-total">0 <small>ккал</small></div><div class="progress"><span id="calorie-progress"></span></div><div class="stat-foot"><span>Цель: <b id="calorie-goal">2300</b></span><span id="calorie-left">Осталось 2300</span></div></article>
-        <article class="stat-card"><div class="card-label">БЕЛОК</div><div class="big-number" id="protein-total">0 <small>г</small></div><div class="mini-progress"><span id="protein-progress"></span></div><div class="stat-foot">Цель 160 г</div></article>
+        <article class="stat-card calories-card"><div class="card-label">КАЛОРИИ СЕГОДНЯ</div><div class="big-number" id="calories-total">0 <small>ккал</small></div><div class="progress"><span id="calorie-progress"></span></div><div class="stat-foot"><span>Цель: <b id="calorie-goal">—</b></span><span id="calorie-left">Настрой план</span></div></article>
+        <article class="stat-card"><div class="card-label">БЕЛОК</div><div class="big-number" id="protein-total">0 <small>г</small></div><div class="mini-progress"><span id="protein-progress"></span></div><div class="stat-foot">Цель <b id="protein-goal">—</b> г</div></article>
         <article class="stat-card"><div class="card-label">ТЕКУЩИЙ ВЕС</div><div class="big-number" id="latest-weight">— <small>кг</small></div><div class="stat-foot"><span class="positive">Записывай динамику</span></div></article>
       </section>
 
