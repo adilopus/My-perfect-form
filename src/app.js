@@ -1,6 +1,7 @@
 import { parseMeal, recalculateItem } from "./food-parser.js";
 import { foods } from "./food-catalog.js";
 import { weekMenu } from "./menu.js";
+import { calculateTargets } from "./targets.js";
 const $=id=>document.getElementById(id);
 let draft=[];
 let history=[];
@@ -54,7 +55,34 @@ function renderDraft(){
 function analyze(){const text=$("meal-input").value.trim();if(!text){$("voice-status").textContent="Сначала напиши или надиктуй, что съел.";return;}const result=parseMeal(text);draft=result.items;renderDraft();$("results-section").scrollIntoView({behavior:"smooth",block:"start"});if(result.unmatchedCount)$("voice-status").textContent="Есть нераспознанные фрагменты. Они показаны отдельно и не потеряны — добавь их вручную или уточни название.";else $("voice-status").textContent="Проверь порции и подтверди добавление.";}
 function save(){if(draft.some(x=>!x.matched || !x.grams || x.grams<=0)){ $("voice-status").textContent="Сначала сопоставь все неизвестные позиции и укажи положительный вес для каждого продукта. Ничего не будет отброшено молча.";return;}const valid=draft;if(!valid.length){$("voice-status").textContent="Нет распознанных продуктов для сохранения. Уточни названия.";return;}const t=totals(valid);history.unshift({id:Date.now(),date:new Date().toISOString(),items:valid,kcal:Math.round(t.kcal),protein:Math.round(t.p),fat:Math.round(t.f),carbs:Math.round(t.c)});localStorage.setItem("mpf-meals",JSON.stringify(history));draft=[];$("meal-input").value="";renderDraft();renderHistory();updateStats();$("voice-status").textContent="Приём пищи добавлен в дневник.";}
 function renderHistory(){const el=$("meal-history");if(!history.length){el.innerHTML='<div class="empty-state">Пока нет записей. Добавь первый приём пищи выше.</div>';return;}el.innerHTML=history.map(m=>`<article class="history-item"><div><b>${m.items.map(x=>escapeHtml(x.name)).join(", ")}</b><small>${new Date(m.date).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})} · Б ${m.protein} г · Ж ${m.fat} г · У ${m.carbs} г</small></div><div class="history-kcal">${m.kcal} ккал</div></article>`).join("");}
-function updateStats(){const today=new Date().toDateString();const todays=history.filter(m=>new Date(m.date).toDateString()===today);const t=totals(todays.flatMap(m=>m.items));$("calories-total").innerHTML=Math.round(t.kcal)+' <small>ккал</small>';$("protein-total").innerHTML=Math.round(t.p)+' <small>г</small>';$("calorie-progress").style.width=Math.min(100,t.kcal/2300*100)+"%";$("protein-progress").style.width=Math.min(100,t.p/160*100)+"%";$("calorie-left").textContent="Осталось "+Math.max(0,2300-Math.round(t.kcal));}
+let activeTargets=null;
+try { const saved=JSON.parse(localStorage.getItem("mpf-profile")||"null"); if(saved?.profile&&saved?.targets){activeTargets=saved; } } catch { activeTargets=null; }
+function updateStats(){
+ const today=new Date().toDateString(),todays=history.filter(m=>new Date(m.date).toDateString()===today),t=totals(todays.flatMap(m=>m.items));
+ $("calories-total").innerHTML=Math.round(t.kcal)+' <small>ккал</small>';$("protein-total").innerHTML=Math.round(t.p)+' <small>г</small>';
+ const calorieGoal=activeTargets?.targets.calories||0,proteinGoal=activeTargets?.targets.protein||0;
+ $("calorie-goal").textContent=calorieGoal||"—";$("protein-goal").textContent=proteinGoal||"—";
+ $("calorie-progress").style.width=calorieGoal?Math.min(100,t.kcal/calorieGoal*100)+"%":"0%";
+ $("protein-progress").style.width=proteinGoal?Math.min(100,t.p/proteinGoal*100)+"%":"0%";
+ $("calorie-left").textContent=calorieGoal?(t.kcal<=calorieGoal?"Осталось "+Math.max(0,calorieGoal-Math.round(t.kcal)):"Выше ориентира на "+Math.round(t.kcal-calorieGoal)):"Настрой план";
+}
+function renderProfile(){
+ if(!activeTargets)return;
+ const p=activeTargets.profile,t=activeTargets.targets;
+ $("profile-sex").value=p.sex;$("profile-age").value=p.age;$("profile-height").value=p.height;$("profile-weight").value=p.weight;$("profile-activity").value=p.activity;$("profile-pace").value=String(p.pace);
+ $("profile-state").textContent="План настроен";
+ $("target-summary").hidden=false;
+ $("target-summary").innerHTML='<div class="target-metrics"><div><small>ПОДДЕРЖАНИЕ</small><b>'+t.maintenance+' ккал</b></div><div><small>ОРИЕНТИР НА ДЕНЬ</small><b>'+t.calories+' ккал</b></div><div><small>БЕЛОК</small><b>'+t.protein+' г</b></div><div><small>ЖИРЫ</small><b>'+t.fat+' г</b></div><div><small>УГЛЕВОДЫ</small><b>'+t.carbs+' г</b></div></div><p class="muted">Расчётная скорость — около '+t.weeklyRateKg+' кг в неделю. '+(t.paceCapped?'Запрошенный дефицит ограничен 20% от расчётного поддержания. ':'')+'Смотри на среднюю динамику за 3–4 недели, а не на отдельные взвешивания.</p>';
+}
+$("profile-form").addEventListener("submit",e=>{
+ e.preventDefault();
+ const profile={sex:$("profile-sex").value,age:Number($("profile-age").value),height:Number($("profile-height").value),weight:Number($("profile-weight").value),activity:$("profile-activity").value,pace:Number($("profile-pace").value)};
+ try{
+  const targets=calculateTargets(profile);activeTargets={profile,targets};localStorage.setItem("mpf-profile",JSON.stringify(activeTargets));renderProfile();updateStats();
+  $("profile-status").textContent="Готово. Это стартовая оценка, а не жёсткий лимит: корректируй её по самочувствию и тренду веса.";
+ }catch(err){$("profile-status").textContent=err.message;}
+});
+
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 $("analyze-button").addEventListener("click",analyze);$("save-meal").addEventListener("click",save);renderHistory();updateStats();
 $("voice-button").addEventListener("click",()=>{
@@ -121,5 +149,7 @@ $("import-file").addEventListener("change",async e=>{
 const dateLabel=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 const eyebrow=document.querySelector(".welcome .eyebrow");if(eyebrow)eyebrow.textContent=dateLabel.toLocaleUpperCase("ru-RU");
 renderCheckins();
+renderProfile();
+updateStats();
 
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
