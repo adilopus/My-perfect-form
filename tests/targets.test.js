@@ -6,7 +6,7 @@ const base = { weight: 100, height: 180, age: 35, sex: "male", activity: "light"
 
 test("calculates personalized maintenance, calorie and macro targets", () => {
   const result = calculateTargets(base);
-  assert.equal(result.bmr, 1980);
+  assert.equal(result.bmr, 1955);
   assert.ok(result.maintenance > result.calories);
   assert.ok(result.calories > 0);
   assert.ok(result.protein > 0 && result.fat > 0 && result.carbs >= 0);
