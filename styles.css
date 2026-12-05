@@ -12,3 +12,15 @@
 @media(max-width:700px){.shopping-items{grid-template-columns:1fr}}
 
 .online-search-btn{font-size:10px;padding:9px 11px}.online-results{grid-column:1/-1;min-width:0}.online-results select{width:100%;margin-top:5px}
+
+.profile-card{margin-top:24px;background:linear-gradient(145deg,#202a1d,#171d17);border-color:#3b4b32}
+.profile-heading{margin:0 0 18px;align-items:flex-start}.profile-heading .muted{max-width:620px;margin:8px 0 0}
+.profile-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.profile-grid label{display:grid;gap:7px;color:var(--muted);font-size:11px;font-weight:600}
+.profile-grid input,.profile-grid select{width:100%;min-width:0;border:1px solid #3b463a;border-radius:10px;background:#111611;color:var(--text);padding:12px;font:13px 'DM Sans'}
+.profile-grid input:focus,.profile-grid select:focus{outline:2px solid #c5f36b55;border-color:var(--lime)}
+.target-summary{margin-top:18px;padding:17px;border-radius:14px;background:#111711;border:1px solid #394833}
+.target-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.target-metrics div{display:grid;gap:6px}.target-metrics small{font-size:9px;letter-spacing:1px;color:var(--muted)}.target-metrics b{font:800 17px Manrope;color:var(--lime)}
+@media(max-width:700px){.profile-grid{grid-template-columns:1fr 1fr}.target-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-heading{display:block}.profile-heading .today-pill{display:inline-block;margin-top:8px}}
+@media(max-width:390px){.profile-grid{grid-template-columns:1fr}}
