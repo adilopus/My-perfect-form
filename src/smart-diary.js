@@ -9,7 +9,7 @@ export function initSmartDiary({getHistory,setHistory,refresh}) {
  let recipes=read("mpf-recipes",[]), favoriteFoods=read("mpf-favorite-foods",[]), favoriteMeals=read("mpf-favorite-meals",[]);
  const panel=$("smart-diary"); if(!panel)return;
  const options=foods.map(f=>'<option value="'+f.id+'">'+esc(f.name)+'</option>').join("");
- panel.innerHTML='<div class="smart-heading"><div><p class="eyebrow">УМНЫЙ ДНЕВНИК</p><h2>Быстрый доступ к любимому</h2><p class="muted">Повторяй блюда, сохраняй продукты и собирай собственные рецепты.</p></div><span class="smart-badge">BETA</span></div>'+
+ panel.innerHTML='<div class="smart-heading"><div><p class="eyebrow">УМНЫЙ ДНЕВНИК</p><h2>Быстрый доступ к любимому</h2><p class="muted">Повторяй блюда, сохраняй продукты и собирай собственные рецепты.</p></div><span class="smart-badge">БИБЛИОТЕКА</span></div>'+
  '<div id="smart-tabs" class="smart-tabs"><button class="smart-tab active" data-tab="recent" type="button">Недавнее</button><button class="smart-tab" data-tab="favorites" type="button">Избранное</button><button class="smart-tab" data-tab="recipes" type="button">Мои рецепты</button></div>'+
  '<section data-pane="recent"><div id="smart-recent" class="smart-list"></div></section>'+
  '<section data-pane="favorites" hidden><div class="smart-subhead"><h3>Избранные блюда</h3></div><div id="smart-meal-favs" class="smart-list"></div><div class="smart-subhead"><h3>Избранные продукты</h3><input id="smart-food-search" type="search" placeholder="Найти продукт…"></div><div id="smart-food-favs" class="smart-chips"></div><div class="smart-food-picker"><select id="smart-food-select">'+options+'</select><button class="btn btn-ghost" id="smart-food-fav-add" type="button">☆ Сохранить</button></div></section>'+
