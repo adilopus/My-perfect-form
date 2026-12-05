@@ -36,3 +36,11 @@ test("does not lose an unknown clause after a known food",()=>{
   assert.equal(r.items.length,2);
   assert.equal(r.unmatchedCount,1);
 });
+
+test("does not hide an unknown ingredient mixed with recognized foods",()=>{
+  const r=parseMeal("чай с сахаром и мёдом");
+  assert.ok(r.items.some(x=>x.foodId==="tea"));
+  assert.ok(r.items.some(x=>x.foodId==="sugar"));
+  assert.ok(r.items.some(x=>!x.matched&&x.original==="медом"));
+  assert.equal(r.unmatchedCount,1);
+});
