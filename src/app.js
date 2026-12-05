@@ -133,7 +133,7 @@ $("save-checkin").addEventListener("click",()=>{
  checkins.unshift(record);localStorage.setItem("mpf-checkins",JSON.stringify(checkins));if(record.water!==null){waterLog[localDay()]=record.water;localStorage.setItem("mpf-water",JSON.stringify(waterLog));renderWater();}$("water-input").value="";renderCheckins();renderWeeklyReview();$("checkin-status").textContent="Показатели сохранены.";
 });
 $("export-data").addEventListener("click",()=>{
- const payload={exportedAt:new Date().toISOString(),meals:history,checkins,waterLog,waterGoal,reminderSettings};
+ const payload={exportedAt:new Date().toISOString(),meals:history,checkins,waterLog,waterGoal,reminderSettings,recipes:JSON.parse(localStorage.getItem("mpf-recipes")||"[]"),favoriteFoods:JSON.parse(localStorage.getItem("mpf-favorite-foods")||"[]"),favoriteMeals:JSON.parse(localStorage.getItem("mpf-favorite-meals")||"[]")};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-perfect-form-backup.json";a.click();URL.revokeObjectURL(url);
 });
@@ -145,7 +145,7 @@ $("import-file").addEventListener("change",async e=>{
   const payload=JSON.parse(await file.text());
   if(!payload||!Array.isArray(payload.meals)||!Array.isArray(payload.checkins))throw new Error("Неверный формат резервной копии");
   if(!confirm("Заменить текущую историю питания и отметок данными из резервной копии?"))return;
-  history=payload.meals;checkins=payload.checkins;if(payload.waterLog&&typeof payload.waterLog==="object")waterLog=payload.waterLog;if(Number.isFinite(Number(payload.waterGoal)))waterGoal=Number(payload.waterGoal);if(payload.reminderSettings&&typeof payload.reminderSettings==="object")reminderSettings={...reminderSettings,...payload.reminderSettings};
+  history=payload.meals;checkins=payload.checkins;if(payload.waterLog&&typeof payload.waterLog==="object")waterLog=payload.waterLog;if(Number.isFinite(Number(payload.waterGoal)))waterGoal=Number(payload.waterGoal);if(payload.reminderSettings&&typeof payload.reminderSettings==="object")reminderSettings={...reminderSettings,...payload.reminderSettings};if(Array.isArray(payload.recipes))localStorage.setItem("mpf-recipes",JSON.stringify(payload.recipes));if(Array.isArray(payload.favoriteFoods))localStorage.setItem("mpf-favorite-foods",JSON.stringify(payload.favoriteFoods));if(Array.isArray(payload.favoriteMeals))localStorage.setItem("mpf-favorite-meals",JSON.stringify(payload.favoriteMeals));
   localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));localStorage.setItem("mpf-water",JSON.stringify(waterLog));localStorage.setItem("mpf-water-goal",String(waterGoal));localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));
   renderHistory();updateStats();renderCheckins();renderWeeklyReview();renderWater();loadReminderSettings();
 initSmartDiary({getHistory:()=>history,setHistory:value=>{history=value;localStorage.setItem("mpf-meals",JSON.stringify(history));},refresh:()=>{renderHistory();updateStats();renderWeeklyReview();}});$("checkin-status").textContent="Резервная копия восстановлена.";
