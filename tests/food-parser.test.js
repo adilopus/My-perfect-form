@@ -51,3 +51,12 @@ test("does not add ingredients explicitly excluded by the user",()=>{
   assert.ok(!r.items.some(x=>x.foodId==="sugar"));
   assert.equal(r.unmatchedCount,0);
 });
+
+test("recognizes plural mandarin quantity without online lookup",()=>{
+  const r=parseMeal("3 мандаринки");
+  assert.equal(r.unmatchedCount,0);
+  assert.equal(r.items.length,1);
+  assert.equal(r.items[0].foodId,"mandarin");
+  assert.equal(r.items[0].grams,240);
+  assert.equal(r.items[0].kcal,127);
+});
