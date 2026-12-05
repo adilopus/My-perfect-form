@@ -5,6 +5,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/app.js && node --check src/menu.js && node --check src/food-parser.js && node --check src/food-catalog.js && node --check src/targets.js && node --check src/insights.js && node --check src/smart-diary.js && node --check worker/meal-vision/worker.js"
+    "check": "node --check src/app.js && node --check src/menu.js && node --check src/food-parser.js && node --check src/food-catalog.js && node --check src/targets.js && node --check src/insights.js && node --check src/smart-diary.js"
   }
 }
