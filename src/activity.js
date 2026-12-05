@@ -2,17 +2,17 @@ export function parseWorkoutEntry(text, date = new Date().toISOString()) {
   const title = String(text || "").trim();
   if (!title) throw new Error("Описание тренировки не может быть пустым.");
   const normalized = title.toLowerCase().replace(/ё/g, "е");
-  const durationMatch = normalized.match(/(\d+(?:[.,]\d+)?)\s*(?:мин(?:ут(?:ы|у)?)?|час(?:а|ов)?|ч\b)/i);
+  const durationMatch = normalized.match(/(\d+(?:[.,]\d+)?)\s*(мин(?:ут(?:ы|у)?)?|час(?:а|ов)?|ч(?:\s|$))/i);
   let duration = null;
   if (durationMatch) {
     const value = Number(durationMatch[1].replace(",", "."));
-    duration = /час|\bч\b/.test(durationMatch[0]) ? Math.round(value * 60) : Math.round(value);
+    duration = /^ч|час/.test(durationMatch[2]) ? Math.round(value * 60) : Math.round(value);
     if (!Number.isFinite(duration) || duration <= 0 || duration > 1440) duration = null;
   }
-  const sets = [...normalized.matchAll(/(\d+)\s*(?:подход(?:а|ов)?|сет(?:а|ов)?)\D{0,35}?(?:по\s*)?(\d+)\s*(?:раз(?:а)?|повтор(?:ений|а|ов)?)?/gi)];
+  const sets = [...normalized.matchAll(/(\d+)\s*(?:подход(?:а|ов)?|сет(?:а|ов)?)[\s\S]{0,90}?(\d+)\s*(?:раз(?:а)?|повтор(?:ений|а|ов)?)/gi)];
   const exercises = sets.map(match => {
-    const before = normalized.slice(Math.max(0, match.index - 55), match.index).trim();
-    const weightMatch = (normalized.slice(match.index, match.index + 100) + " " + before).match(/(\d+(?:[.,]\d+)?)\s*кг/i);
+    const nearby = normalized.slice(Math.max(0, match.index - 25), match.index + match[0].length + 30);
+    const weightMatch = nearby.match(/(\d+(?:[.,]\d+)?)\s*кг/i);
     return { sets: Number(match[1]), reps: Number(match[2]), weightKg: weightMatch ? Number(weightMatch[1].replace(",", ".")) : null };
   }).filter(x => x.sets > 0 && x.sets <= 100 && x.reps > 0 && x.reps <= 500);
   let kind = "Другая активность";
