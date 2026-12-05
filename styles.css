@@ -24,3 +24,11 @@
 .target-metrics div{display:grid;gap:6px}.target-metrics small{font-size:9px;letter-spacing:1px;color:var(--muted)}.target-metrics b{font:800 17px Manrope;color:var(--lime)}
 @media(max-width:700px){.profile-grid{grid-template-columns:1fr 1fr}.target-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-heading{display:block}.profile-heading .today-pill{display:inline-block;margin-top:8px}}
 @media(max-width:390px){.profile-grid{grid-template-columns:1fr}}
+
+.weekly-review{margin:22px 0 6px;padding:22px 24px;border:1px solid #394833;border-radius:22px;background:linear-gradient(120deg,#202a1d,#171d17)}
+.review-heading{display:flex;align-items:center;justify-content:space-between}.review-heading h2{margin:0;font:750 22px Manrope;letter-spacing:-.6px}.review-heading .eyebrow{margin-bottom:5px}.review-mark{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:#334329;color:var(--lime);font-size:20px}
+.review-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.review-metrics article{display:grid;gap:8px;padding:14px;border:1px solid #394833;border-radius:13px;background:#151b15}
+.review-metrics small{font-size:9px;letter-spacing:1px;color:var(--muted)}.review-metrics b{font:800 19px Manrope;color:var(--lime)}
+.review-message{margin:15px 0 0;color:#bdc8b7;font-size:12px;line-height:1.55}
+@media(max-width:700px){.weekly-review{padding:18px}.review-metrics{grid-template-columns:1fr 1fr}.review-metrics article:last-child{grid-column:1/-1}}
