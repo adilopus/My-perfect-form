@@ -2,7 +2,7 @@ function median(values) {
   const sorted=[...values].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2);
   return sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2;
 }
-const dayKey=value=>new Date(value).toLocaleDateString("en-CA");
+const dayKey=value=>{const d=new Date(value);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
 export function buildWeeklyInsights(checkins, meals, now=new Date()) {
   const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-6);
   const recentMeals=meals.filter(m=>new Date(m.date)>=start&&new Date(m.date)<=now);
@@ -18,7 +18,7 @@ export function buildWeeklyInsights(checkins, meals, now=new Date()) {
   const midpoint=new Date(now);midpoint.setHours(0,0,0,0);midpoint.setDate(midpoint.getDate()-6);
   const previous=weights.filter(x=>x.date<midpoint).map(x=>x.weight);
   const current=weights.filter(x=>x.date>=midpoint).map(x=>x.weight);
-  const weightChange=previous.length>=2&&current.length>=2?Math.round((median(current)-median(previous))*10)/10:null;
+  const weightChange=previous.length>=2&&current.length>=2?Math.round((median(current)-median(previous))*100)/100:null;
   let message;
   if(loggedDays.size===0)message="Начни с одной честной записи о питании. Не нужно менять всё сразу.";
   else if(loggedDays.size<4)message="Хорошее начало. Добавь ещё несколько обычных дней — появится более полезная картина.";
