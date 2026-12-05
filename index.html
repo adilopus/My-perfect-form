@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111411">
+  <meta name="description" content="My Perfect Form — дневник питания, веса и активности">
+  <title>My Perfect Form</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="My Perfect Form — главная"><span class="brand-mark">M</span><span>MY PERFECT <b>FORM</b></span></a>
+      <button class="avatar" id="profile-shortcut" aria-label="Открыть профиль">А</button>
+    </header>
+
+    <main>
+<section id="home-view" class="app-view">
+
+      <section class="welcome">
+        <div><p class="eyebrow">ТВОЙ ПЛАН НА СЕГОДНЯ</p><h1>Твоя форма.<br><em>Твой темп.</em></h1><p class="muted">Последовательность важнее идеального дня.</p></div>
+        <div class="streak"><span>✦</span><b>День за днём</b><small>двигаемся к цели</small></div>
+      </section>
+
+      <section class="stats-grid" aria-label="Показатели дня">
+        <article class="stat-card calories-card"><div class="card-label">КАЛОРИИ СЕГОДНЯ</div><div class="big-number" id="calories-total">0 <small>ккал</small></div><div class="progress"><span id="calorie-progress"></span></div><div class="stat-foot"><span>Цель: <b id="calorie-goal">—</b></span><span id="calorie-left">Настрой план</span></div></article>
+        <article class="stat-card"><div class="card-label">БЕЛОК</div><div class="big-number" id="protein-total">0 <small>г</small></div><div class="mini-progress"><span id="protein-progress"></span></div><div class="stat-foot">Цель <b id="protein-goal">—</b> г</div></article>
+        <article class="stat-card"><div class="card-label">ТЕКУЩИЙ ВЕС</div><div class="big-number" id="latest-weight">— <small>кг</small></div><div class="stat-foot"><span class="positive">Записывай динамику</span></div></article>
+      </section>
+
+
+<section class="water-card" aria-labelledby="water-title"><div class="water-heading"><div><p class="eyebrow">ГИДРАТАЦИЯ</p><h2 id="water-title">Вода за сегодня</h2><p class="muted">Отмечай каждый стакан — прогресс обновится автоматически.</p></div><div class="water-total"><b id="water-total">0</b><small>из <span id="water-goal-label">2000</span> мл</small></div></div><div class="water-track"><span id="water-progress"></span></div><div class="water-actions"><button class="btn btn-ghost" type="button" data-water-add="150">+150 мл</button><button class="btn btn-ghost" type="button" data-water-add="250">+250 мл</button><button class="btn btn-ghost" type="button" data-water-add="500">+500 мл</button><label class="water-custom"><input id="water-custom" type="number" min="1" max="2000" step="50" placeholder="мл"><button class="btn btn-primary" id="water-custom-add" type="button">Добавить</button></label></div><p class="voice-status" id="water-status" aria-live="polite">Цель можно изменить в профиле. Ориентир не заменяет индивидуальные рекомендации врача.</p></section>
+      <section class="weekly-review" aria-live="polite">
+        <div class="review-heading"><div><p class="eyebrow">БЕЗ ОСУЖДЕНИЯ</p><h2>Твой ритм за неделю</h2></div><span class="review-mark">✦</span></div>
+        <div class="review-metrics"><article><small>ДНЕЙ С ЗАПИСЯМИ</small><b id="review-days">0 / 7</b></article><article><small>СРЕДНЯЯ КАЛОРИЙНОСТЬ</small><b id="review-calories">—</b></article><article><small>ИЗМЕНЕНИЕ ТРЕНДА ВЕСА</small><b id="review-weight">Нужно больше данных</b></article></div>
+        <p id="review-message" class="review-message">Начни с одной честной записи о питании. Не нужно менять всё сразу.</p>
+      </section>
+
+      <section class="section-head"><div><p class="eyebrow">ПИТАНИЕ</p><h2>Дневник</h2></div><span class="today-pill">Сегодня</span></section>
+      <section class="entry-card">
+        <div class="entry-title"><div class="mic-icon">⌁</div><div><h3>Что ты съел?</h3><p class="muted">Напиши или надиктуй — разберём вместе.</p></div></div>
+        <label class="sr-only" for="meal-input">Описание приёма пищи</label>
+        <textarea id="meal-input" rows="3" placeholder="Например: тарелка борща, два кусочка белого хлеба и чай с двумя ложками сахара…"></textarea>
+        <div class="entry-actions"><button class="btn btn-ghost" id="voice-button" type="button"><span>🎙</span> Надиктовать</button><button class="btn btn-primary" id="analyze-button" type="button">Разобрать запись <span>→</span></button></div>
+        <p class="voice-status" id="voice-status" aria-live="polite">Голосовой ввод доступен в поддерживаемом браузере или через микрофон клавиатуры.</p>
+      </section>
+
+      <section id="smart-diary" class="entry-card smart-diary-card" aria-label="Умный дневник питания"></section>
+
+      <section class="results-section" id="results-section" hidden>
+        <div class="section-head"><div><p class="eyebrow">ПРОВЕРКА</p><h2>Распознанные продукты</h2></div><span class="count-pill" id="item-count">0 позиций</span></div>
+        <div id="food-items" class="food-list"></div>
+        <div class="estimate-note">Оценка предварительная. Проверь порции и продукты — только после подтверждения они попадут в дневник.</div>
+        <div class="totals-row"><div><small>ИТОГО</small><strong id="draft-kcal">0 ккал</strong></div><div><small>Б / Ж / У</small><strong id="draft-macros">0 / 0 / 0 г</strong></div><button class="btn btn-primary" id="save-meal" type="button">Добавить в дневник</button></div>
+      </section>
+
+      <section class="section-head history-head"><div><p class="eyebrow">ПИТАНИЕ</p><h2>Сегодня в дневнике</h2></div></section>
+      <section id="meal-history" class="history-list"><div class="empty-state">Пока нет записей. Добавь первый приём пищи выше.</div></section>
+      <section class="section-head" id="menu"><div><p class="eyebrow">ПЛАН ПИТАНИЯ</p><h2>Меню на неделю</h2></div><button class="btn btn-ghost" id="shopping-toggle" type="button">Список покупок</button></section>
+      <section class="entry-card menu-plan-card">
+        <div class="day-tabs" id="day-tabs" aria-label="Дни недели"></div>
+        <div id="day-menu" class="menu-grid"></div>
+        <p class="muted menu-disclaimer">План примерный: калорийность зависит от бренда и способа приготовления. Порции и блюда можно менять; ориентируйся на фактические продукты.</p>
+        <div id="shopping-list" class="shopping-list" hidden></div>
+      </section>
+
+      <section class="section-head" id="progress"><div><p class="eyebrow">АКТИВНОСТЬ И САМОЧУВСТВИЕ</p><h2>Ежедневные показатели</h2></div></section>
+      <section class="entry-card checkin-card">
+        <div class="checkin-grid">
+          <label>Вес, кг<input id="weight-input" type="number" min="30" max="300" step="0.1" placeholder="Например, 126.5"></label>
+          <label>Шаги<input id="steps-input" type="number" min="0" max="100000" step="100" placeholder="Например, 6500"></label>
+          <label>Тренировка, минут<input id="workout-input" type="number" min="0" max="600" step="5" placeholder="Например, 30"></label>
+          <label>Сон, часов<input id="sleep-input" type="number" min="0" max="24" step="0.5" placeholder="Например, 7.5"></label>
+          <label>Вода, мл<input id="water-input" type="number" min="0" max="10000" step="100" placeholder="Например, 1800"></label>
+          <label>Талия, см<input id="waist-input" type="number" min="30" max="250" step="0.5" placeholder="Необязательно"></label>
+        </div>
+        <label class="notes-label">Самочувствие / заметка<textarea id="checkin-note" rows="2" placeholder="Как прошёл день?"></textarea></label>
+        <div class="entry-actions"><button class="btn btn-primary" id="save-checkin" type="button">Сохранить показатели</button></div>
+        <p class="voice-status" id="checkin-status" aria-live="polite">Показатели сохраняются на этом устройстве.</p>
+      </section>
+      <section class="section-head"><div><p class="eyebrow">ИСТОРИЯ</p><h2>Последние отметки</h2></div><div class="backup-actions"><button class="btn btn-ghost" id="import-data" type="button">Импорт</button><button class="btn btn-ghost" id="export-data" type="button">Экспорт</button><input id="import-file" type="file" accept="application/json" hidden></div></section>
+      <section id="checkin-history" class="history-list"><div class="empty-state">Пока нет ежедневных отметок.</div></section>
+</section>
+<section id="profile-view" class="app-view profile-view" hidden>      <section class="entry-card profile-card" id="profile">
+        <div class="section-head profile-heading"><div><p class="eyebrow">ТВОИ ОРИЕНТИРЫ</p><h2>Настроим план под тебя</h2><p class="muted">Расчёт стартовой оценки энергозатрат. Не диета по шаблону — ориентир, который можно корректировать по динамике.</p></div><span class="today-pill" id="profile-state">Не настроено</span></div>
+        <form id="profile-form">
+          <div class="profile-grid">
+            <label>Пол для формулы<select id="profile-sex"><option value="male">Мужской</option><option value="female">Женский</option></select></label>
+            <label>Возраст, лет<input id="profile-age" type="number" min="18" max="100" required placeholder="35"></label>
+            <label>Рост, см<input id="profile-height" type="number" min="130" max="230" required placeholder="180"></label>
+            <label>Текущий вес, кг<input id="profile-weight" type="number" min="35" max="300" step="0.1" required placeholder="Например, 100"></label>
+            <label>Активность<select id="profile-activity"><option value="low">Преимущественно сидячая</option><option value="light" selected>Небольшая активность</option><option value="moderate">Умеренная активность</option><option value="high">Высокая активность</option></select></label>
+            <label>Темп снижения веса<select id="profile-pace"><option value="0.0025">Спокойный · около 0,25% в неделю</option><option value="0.005" selected>Умеренный · около 0,5% в неделю</option><option value="0.0075">Более быстрый · до 0,75% в неделю</option></select></label>
+          </div>
+          <div class="entry-actions"><button class="btn btn-primary" type="submit">Рассчитать мои ориентиры</button></div>
+          <p class="voice-status" id="profile-status" aria-live="polite">Можно начать без профиля: приложение продолжит вести дневник. Персональные цели появятся после настройки.</p>
+        </form>
+        <div class="target-summary" id="target-summary" hidden></div>
+      </section>
+<section class="entry-card notification-card"><div class="section-head profile-heading"><div><p class="eyebrow">НАПОМИНАНИЯ</p><h2>Уведомления</h2><p class="muted">Напоминания о воде работают, пока приложение открыто. Для уведомлений браузер запросит разрешение.</p></div></div><label class="setting-row"><span><b>Напоминать пить воду</b><small>Мягкое напоминание в течение дня</small></span><input id="water-reminders" type="checkbox"></label><div class="profile-grid reminder-grid"><label>Интервал<select id="water-reminder-interval"><option value="60">Каждый час</option><option value="90">Каждые 1,5 часа</option><option value="120" selected>Каждые 2 часа</option><option value="180">Каждые 3 часа</option></select></label><label>Начинать с<input id="reminder-start" type="time" value="09:00"></label><label>Заканчивать до<input id="reminder-end" type="time" value="21:00"></label></div><div class="entry-actions"><button class="btn btn-primary" id="save-reminders" type="button">Сохранить напоминания</button></div><p class="voice-status" id="notification-status" aria-live="polite">Уведомления выключены.</p></section>
+<section class="entry-card water-goal-card"><div class="section-head profile-heading"><div><p class="eyebrow">ГИДРАТАЦИЯ</p><h2>Цель по воде</h2><p class="muted">Настрой удобный ориентир на день.</p></div></div><label class="goal-input">Дневная цель, мл<input id="water-goal-input" type="number" min="500" max="6000" step="100" value="2000"></label><div class="entry-actions"><button class="btn btn-primary" id="save-water-goal" type="button">Сохранить цель</button></div><p class="voice-status" id="water-goal-status" aria-live="polite"></p><div class="water-history-wrap"><div class="section-head"><div><p class="eyebrow">ПОСЛЕДНИЕ 7 ДНЕЙ</p><h3>История воды</h3></div></div><div id="water-history" class="water-history"></div></div></section></section>    </main>
+    <nav class="bottom-nav" aria-label="Основная навигация"><a class="active" href="#home-view" data-view="home"><span>◉</span>Главная</a><a href="#meal-history" data-home-target="meal-history"><span>☷</span>Дневник</a><a href="#menu" data-home-target="menu"><span>▤</span>Меню</a><a href="#progress" data-home-target="progress"><span>↗</span>Прогресс</a><a href="#profile-view" data-view="profile"><span>◎</span>Профиль</a></nav>
+  </div>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
