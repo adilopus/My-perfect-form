@@ -44,7 +44,7 @@ function renderDraft(){
         draft[i]={id:String(Date.now()+i),foodId:null,name:product.name+(product.brand?" ("+product.brand+")":""),grams,unit:"г",nutritionPer100:product.nutrition,source:"Open Food Facts",matched:true,needsReview:true,quantitySource:"внешняя база · проверь этикетку",original:phrase};
         draft[i]=recalculateItem(draft[i],grams);renderDraft();
       });
-    }catch(err){target.textContent="Не удалось обратиться к базе: "+err.message+". Проверь подключение к интернету.";}
+    }catch(err){const message=String(err.message||err);target.textContent=message.includes("503")?"Внешняя база продуктов временно недоступна (503). Это не ошибка твоего интернета — попробуй позже или выбери продукт из каталога вручную.":message.includes("Failed to fetch")||message.includes("NetworkError")?"Нет соединения с внешней базой. Проверь интернет или выбери продукт из каталога вручную.":"Не удалось выполнить поиск: "+message+". Можно выбрать продукт из каталога вручную.";}
   }));
 
   document.querySelectorAll("[data-food]").forEach(select=>select.addEventListener("change",e=>{
