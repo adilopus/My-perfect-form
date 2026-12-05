@@ -99,17 +99,18 @@ $("voice-button").addEventListener("click",()=>{
 
 
 let selectedMenuDay=0;
+function ingredientUnit(name){if(name==="Яйца")return "шт";if(name==="Молоко"||name==="Кефир")return "мл";return "г";}
 function renderMenu(){
  $("day-tabs").innerHTML=weekMenu.map((d,i)=>'<button type="button" class="day-tab '+(i===selectedMenuDay?"active":"")+'" data-day="'+i+'">'+d.day.slice(0,2)+'</button>').join("");
  const day=weekMenu[selectedMenuDay];
- $("day-menu").innerHTML=day.meals.map(m=>'<article class="menu-meal"><small>'+escapeHtml(m[0])+'</small><b>'+escapeHtml(m[1])+'</b><span>≈ '+m[2]+' ккал</span><div class="food-meta">'+m[3].map(x=>escapeHtml(x[0])+" "+x[1]+" г").join(" · ")+'</div></article>').join("");
+ $("day-menu").innerHTML=day.meals.map(m=>'<article class="menu-meal"><small>'+escapeHtml(m[0])+'</small><b>'+escapeHtml(m[1])+'</b><span>≈ '+m[2]+' ккал</span><div class="food-meta">'+m[3].map(x=>escapeHtml(x[0])+" "+x[1]+" "+ingredientUnit(x[0])).join(" · ")+'</div></article>').join("");
  document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{selectedMenuDay=Number(b.dataset.day);renderMenu();}));
 }
 $("shopping-toggle").addEventListener("click",()=>{
  const list=$("shopping-list"),open=list.hidden;list.hidden=!open;
  if(!open)return;
  const totals={};for(const d of weekMenu)for(const meal of d.meals)for(const [name,grams] of meal[3])totals[name]=(totals[name]||0)+grams;
- list.innerHTML='<h3>Покупки на неделю</h3><p class="muted">Суммарные ориентировочные количества ингредиентов из плана.</p><div class="shopping-items">'+Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0],"ru")).map(([name,g])=>'<label><input type="checkbox"><span>'+escapeHtml(name)+'</span><b>'+g+' г</b></label>').join("")+'</div>';
+ list.innerHTML='<h3>Покупки на неделю</h3><p class="muted">Суммарные ориентировочные количества ингредиентов из плана.</p><div class="shopping-items">'+Object.entries(totals).sort((a,b)=>a[0].localeCompare(b[0],"ru")).map(([name,g])=>'<label><input type="checkbox"><span>'+escapeHtml(name)+'</span><b>'+g+' '+ingredientUnit(name)+'</b></label>').join("")+'</div>';
 });
 renderMenu();
 
