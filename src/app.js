@@ -68,7 +68,7 @@ function updateStats(){
  $("calorie-left").textContent=calorieGoal?(t.kcal<=calorieGoal?"Осталось "+Math.max(0,calorieGoal-Math.round(t.kcal)):"Выше ориентира на "+Math.round(t.kcal-calorieGoal)):"Настрой план";
 }
 function renderProfile(){
- if(!activeTargets)return;
+ if(!activeTargets){$("profile-state").textContent="Не настроено";return;}
  const p=activeTargets.profile,t=activeTargets.targets;
  $("profile-sex").value=p.sex;$("profile-age").value=p.age;$("profile-height").value=p.height;$("profile-weight").value=p.weight;$("profile-activity").value=p.activity;$("profile-pace").value=String(p.pace);
  $("profile-state").textContent="План настроен";
@@ -157,5 +157,28 @@ renderCheckins();
 renderWeeklyReview();
 renderProfile();
 updateStats();
+
+
+const localDay=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+let waterLog={};try{waterLog=JSON.parse(localStorage.getItem("mpf-water")||"{}");if(!waterLog||typeof waterLog!=="object")waterLog={};}catch{waterLog={};}
+let waterGoal=Number(localStorage.getItem("mpf-water-goal"))||2000;
+function waterToday(){return Number(waterLog[localDay()]||0);}
+function renderWater(){const amount=waterToday();$("water-total").textContent=amount.toLocaleString("ru-RU");$("water-goal-label").textContent=waterGoal.toLocaleString("ru-RU");$("water-progress").style.width=Math.min(100,amount/waterGoal*100)+"%";if($("water-goal-input"))$("water-goal-input").value=waterGoal;}
+function addWater(amount){if(!Number.isFinite(amount)||amount<=0||amount>2000)return;waterLog[localDay()]=waterToday()+Math.round(amount);localStorage.setItem("mpf-water",JSON.stringify(waterLog));renderWater();$("water-status").textContent="Добавлено "+Math.round(amount)+" мл. Отлично!";}
+document.querySelectorAll("[data-water-add]").forEach(b=>b.addEventListener("click",()=>addWater(Number(b.dataset.waterAdd))));
+$("water-custom-add").addEventListener("click",()=>{const v=Number($("water-custom").value);if(!v||v<1||v>2000){$("water-status").textContent="Укажи количество от 1 до 2000 мл.";return;}addWater(v);$("water-custom").value="";});
+$("save-water-goal").addEventListener("click",()=>{const v=Number($("water-goal-input").value);if(!Number.isFinite(v)||v<500||v>6000){$("water-goal-status").textContent="Укажи цель от 500 до 6000 мл.";return;}waterGoal=v;localStorage.setItem("mpf-water-goal",String(v));renderWater();$("water-goal-status").textContent="Цель сохранена.";});
+let reminderSettings={enabled:false,interval:120,start:"09:00",end:"21:00"};
+try{reminderSettings={...reminderSettings,...JSON.parse(localStorage.getItem("mpf-reminders")||"{}")};}catch{}
+function loadReminderSettings(){$("water-reminders").checked=!!reminderSettings.enabled;$("water-reminder-interval").value=String(reminderSettings.interval);$("reminder-start").value=reminderSettings.start;$("reminder-end").value=reminderSettings.end;$("notification-status").textContent=reminderSettings.enabled?"Напоминания включены. Разрешение браузера: "+(window.Notification?Notification.permission:"не поддерживается")+".":"Напоминания выключены.";}
+let lastWaterReminder=Number(localStorage.getItem("mpf-last-water-reminder"))||0;
+$("save-reminders").addEventListener("click",async()=>{const enabled=$("water-reminders").checked,start=$("reminder-start").value,end=$("reminder-end").value,interval=Number($("water-reminder-interval").value);if(!start||!end||start>=end){$("notification-status").textContent="Время окончания должно быть позже времени начала.";return;}if(enabled){if(!("Notification" in window)){$("notification-status").textContent="Этот браузер не поддерживает системные уведомления.";return;}const permission=await Notification.requestPermission();if(permission!=="granted"){$("notification-status").textContent="Разрешение не предоставлено. Разреши уведомления в настройках браузера и попробуй снова.";return;}}reminderSettings={enabled,interval,start,end};localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));loadReminderSettings();});
+function checkWaterReminder(){if(!reminderSettings.enabled||!window.Notification||Notification.permission!=="granted")return;const now=new Date(),hhmm=now.toTimeString().slice(0,5);if(hhmm<reminderSettings.start||hhmm>=reminderSettings.end)return;if(Date.now()-lastWaterReminder<reminderSettings.interval*60000)return;lastWaterReminder=Date.now();localStorage.setItem("mpf-last-water-reminder",String(lastWaterReminder));new Notification("My Perfect Form",{body:"Небольшая пауза: если хочется, выпей воды и отметь её в дневнике."});}
+setInterval(checkWaterReminder,60000);
+function showAppView(name){const profile=name==="profile";$("home-view").hidden=profile;$("profile-view").hidden=!profile;document.querySelectorAll(".bottom-nav a").forEach(a=>a.classList.toggle("active",profile?a.dataset.view==="profile":a.dataset.view==="home"));if(profile){renderProfile();loadReminderSettings();window.scrollTo({top:0,behavior:"smooth"});}}
+document.querySelectorAll(".bottom-nav a[data-view]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showAppView(a.dataset.view);}));
+document.querySelectorAll(".bottom-nav a[data-home-target]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();showAppView("home");setTimeout(()=>$(a.dataset.homeTarget).scrollIntoView({behavior:"smooth",block:"start"}),50);document.querySelectorAll(".bottom-nav a").forEach(x=>x.classList.toggle("active",x===a));}));
+$("profile-shortcut").addEventListener("click",()=>showAppView("profile"));
+renderWater();loadReminderSettings();
 
 if("serviceWorker" in navigator && location.protocol!=="file:") window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
