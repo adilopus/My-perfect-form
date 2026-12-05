@@ -15,7 +15,7 @@ function quantity(text,alias,food){
 }
 function matchesFor(text){
  const out=[];
- for(const food of foods){let best=null;for(const raw of food.aliases){const alias=norm(raw),index=text.indexOf(alias);if(index>=0&&(!best||alias.length>best.alias.length))best={food,alias,index};}if(best)out.push(best);}
+ for(const food of foods){let best=null;for(const raw of food.aliases){const alias=norm(raw),index=text.indexOf(alias);const prefix=index>=0?text.slice(0,index).trimEnd():"";if(index>=0&&!prefix.endsWith("без")&&(!best||alias.length>best.alias.length))best={food,alias,index};}if(best)out.push(best);}
  return out.sort((a,b)=>a.index-b.index);
 }
 const fillerWords=new Set(["с","со","и","по","без","на","из","для","шт","штук","штуки","кусочек","кусочка","кусочков","кружка","кружки","кружек","стакан","стакана","стаканов","чашка","чашки","чашек","ложка","ложки","ложек","ложками","чайная","чайных","чайными","столовая","столовых","столовыми","грамм","грамма","граммов","гр","кг","килограмм","килограмма","килограммов","мл","литр","литра","литров","примерно","около","один","одна","одно","два","две","три","четыре","пять","двумя","тремя","четырьмя","пятью","пол","половина","порция","порции","порций","черный","чёрный","черного","чёрного","зеленый","зелёный","зеленого","зелёного","растворимый","растворимого","твердый","твёрдый","твердого","твёрдого","домашний","домашняя","домашнее","домашнего","вареный","варёный","готовый","готовая","готовое","готового"]);
