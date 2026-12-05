@@ -2,6 +2,7 @@ import { parseMeal, recalculateItem } from "./food-parser.js";
 import { foods } from "./food-catalog.js";
 import { weekMenu } from "./menu.js";
 import { calculateTargets } from "./targets.js";
+import { buildWeeklyInsights } from "./insights.js";
 const $=id=>document.getElementById(id);
 let draft=[];
 let history=[];
@@ -53,7 +54,7 @@ function renderDraft(){
   }));
 }
 function analyze(){const text=$("meal-input").value.trim();if(!text){$("voice-status").textContent="Сначала напиши или надиктуй, что съел.";return;}const result=parseMeal(text);draft=result.items;renderDraft();$("results-section").scrollIntoView({behavior:"smooth",block:"start"});if(result.unmatchedCount)$("voice-status").textContent="Есть нераспознанные фрагменты. Они показаны отдельно и не потеряны — добавь их вручную или уточни название.";else $("voice-status").textContent="Проверь порции и подтверди добавление.";}
-function save(){if(draft.some(x=>!x.matched || !x.grams || x.grams<=0)){ $("voice-status").textContent="Сначала сопоставь все неизвестные позиции и укажи положительный вес для каждого продукта. Ничего не будет отброшено молча.";return;}const valid=draft;if(!valid.length){$("voice-status").textContent="Нет распознанных продуктов для сохранения. Уточни названия.";return;}const t=totals(valid);history.unshift({id:Date.now(),date:new Date().toISOString(),items:valid,kcal:Math.round(t.kcal),protein:Math.round(t.p),fat:Math.round(t.f),carbs:Math.round(t.c)});localStorage.setItem("mpf-meals",JSON.stringify(history));draft=[];$("meal-input").value="";renderDraft();renderHistory();updateStats();$("voice-status").textContent="Приём пищи добавлен в дневник.";}
+function save(){if(draft.some(x=>!x.matched || !x.grams || x.grams<=0)){ $("voice-status").textContent="Сначала сопоставь все неизвестные позиции и укажи положительный вес для каждого продукта. Ничего не будет отброшено молча.";return;}const valid=draft;if(!valid.length){$("voice-status").textContent="Нет распознанных продуктов для сохранения. Уточни названия.";return;}const t=totals(valid);history.unshift({id:Date.now(),date:new Date().toISOString(),items:valid,kcal:Math.round(t.kcal),protein:Math.round(t.p),fat:Math.round(t.f),carbs:Math.round(t.c)});localStorage.setItem("mpf-meals",JSON.stringify(history));draft=[];$("meal-input").value="";renderDraft();renderHistory();updateStats();renderWeeklyReview();$("voice-status").textContent="Приём пищи добавлен в дневник.";}
 function renderHistory(){const el=$("meal-history");if(!history.length){el.innerHTML='<div class="empty-state">Пока нет записей. Добавь первый приём пищи выше.</div>';return;}el.innerHTML=history.map(m=>`<article class="history-item"><div><b>${m.items.map(x=>escapeHtml(x.name)).join(", ")}</b><small>${new Date(m.date).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})} · Б ${m.protein} г · Ж ${m.fat} г · У ${m.carbs} г</small></div><div class="history-kcal">${m.kcal} ккал</div></article>`).join("");}
 let activeTargets=null;
 try { const saved=JSON.parse(localStorage.getItem("mpf-profile")||"null"); if(saved?.profile&&saved?.targets){activeTargets=saved; } } catch { activeTargets=null; }
@@ -114,6 +115,9 @@ renderMenu();
 
 let checkins=[];
 try { checkins=JSON.parse(localStorage.getItem("mpf-checkins")||"[]"); if(!Array.isArray(checkins)) checkins=[]; } catch { checkins=[]; }
+function renderWeeklyReview(){
+ const r=buildWeeklyInsights(checkins,history);$("review-days").textContent=r.trackedDays+" / 7";$("review-calories").textContent=r.averageCalories===null?"—":r.averageCalories+" ккал";$("review-weight").textContent=r.weightChange===null?"Нужно больше данных":(r.weightChange>0?"+":"")+r.weightChange+" кг";$("review-message").textContent=r.message;
+}
 function renderCheckins(){
  const el=$("checkin-history");
  if(!checkins.length){el.innerHTML='<div class="empty-state">Пока нет ежедневных отметок.</div>';$("latest-weight").innerHTML='— <small>кг</small>';return;}
@@ -124,7 +128,7 @@ $("save-checkin").addEventListener("click",()=>{
  const value=id=>$(id).value.trim();
  const record={date:new Date().toISOString(),weight:Number(value("weight-input"))||null,steps:Number(value("steps-input"))||null,workout:Number(value("workout-input"))||null,sleep:Number(value("sleep-input"))||null,water:Number(value("water-input"))||null,waist:Number(value("waist-input"))||null,note:value("checkin-note")};
  if(!Object.values(record).some(v=>typeof v==="number"&&v>0) && !record.note){$("checkin-status").textContent="Заполни хотя бы одно поле.";return;}
- checkins.unshift(record);localStorage.setItem("mpf-checkins",JSON.stringify(checkins));renderCheckins();$("checkin-status").textContent="Показатели сохранены.";
+ checkins.unshift(record);localStorage.setItem("mpf-checkins",JSON.stringify(checkins));renderCheckins();renderWeeklyReview();$("checkin-status").textContent="Показатели сохранены.";
 });
 $("export-data").addEventListener("click",()=>{
  const payload={exportedAt:new Date().toISOString(),meals:history,checkins};
@@ -141,7 +145,7 @@ $("import-file").addEventListener("change",async e=>{
   if(!confirm("Заменить текущую историю питания и отметок данными из резервной копии?"))return;
   history=payload.meals;checkins=payload.checkins;
   localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));
-  renderHistory();updateStats();renderCheckins();$("checkin-status").textContent="Резервная копия восстановлена.";
+  renderHistory();updateStats();renderCheckins();renderWeeklyReview();$("checkin-status").textContent="Резервная копия восстановлена.";
  }catch(err){$("checkin-status").textContent="Не удалось импортировать файл: "+err.message;}
  e.target.value="";
 });
@@ -149,6 +153,7 @@ $("import-file").addEventListener("change",async e=>{
 const dateLabel=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 const eyebrow=document.querySelector(".welcome .eyebrow");if(eyebrow)eyebrow.textContent=dateLabel.toLocaleUpperCase("ru-RU");
 renderCheckins();
+renderWeeklyReview();
 renderProfile();
 updateStats();
 
