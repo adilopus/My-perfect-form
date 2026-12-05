@@ -21,8 +21,10 @@ export function calculateTargets(profile) {
   const requestedDeficit = weight * pace * 7700 / 7;
   const deficit = Math.min(requestedDeficit, maintenance * 0.2);
   const calories = Math.round(maintenance - deficit);
-  const protein = Math.round(weight * 1.6);
-  const fat = Math.round(weight * 0.8);
+  // Avoid scaling macro suggestions without limit at higher body weights.
+  const macroReferenceWeight = Math.min(weight, 25 * (height / 100) ** 2);
+  const protein = Math.round(macroReferenceWeight * 1.6);
+  const fat = Math.round(macroReferenceWeight * 0.8);
   const carbs = Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
   return {
     bmr: Math.round(bmr),
@@ -31,6 +33,7 @@ export function calculateTargets(profile) {
     deficit: Math.round(deficit),
     protein,
     fat,
+    macroReferenceWeight: Math.round(macroReferenceWeight * 10) / 10,
     carbs,
     weeklyRateKg: Math.round((deficit * 7 / 7700) * 100) / 100,
     paceCapped: requestedDeficit > maintenance * 0.2
