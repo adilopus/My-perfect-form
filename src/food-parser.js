@@ -15,14 +15,14 @@ function quantity(text,alias,food){
 }
 function matchesFor(text){
  const out=[];
- for(const food of foods){let best=null;for(const raw of food.aliases){const alias=norm(raw),index=text.indexOf(alias);const prefix=index>=0?text.slice(0,index).trimEnd():"";if(index>=0&&!prefix.endsWith("без")&&(!best||alias.length>best.alias.length))best={food,alias,index};}if(best)out.push(best);}
+ for(const food of foods){let best=null;for(const raw of food.aliases){const alias=norm(raw),index=text.indexOf(alias);const prefix=index>=0?text.slice(0,index).trimEnd():"";const excluded=index>=0&&prefix.lastIndexOf("без")>prefix.lastIndexOf(",");if(index>=0&&!excluded&&(!best||alias.length>best.alias.length))best={food,alias,index};}if(best)out.push(best);}
  return out.sort((a,b)=>a.index-b.index);
 }
 const fillerWords=new Set(["с","со","и","по","без","на","из","для","шт","штук","штуки","кусочек","кусочка","кусочков","кружка","кружки","кружек","стакан","стакана","стаканов","чашка","чашки","чашек","ложка","ложки","ложек","ложками","чайная","чайных","чайными","столовая","столовых","столовыми","грамм","грамма","граммов","гр","кг","килограмм","килограмма","килограммов","мл","литр","литра","литров","примерно","около","один","одна","одно","два","две","три","четыре","пять","двумя","тремя","четырьмя","пятью","пол","половина","порция","порции","порций","черный","чёрный","черного","чёрного","зеленый","зелёный","зеленого","зелёного","растворимый","растворимого","твердый","твёрдый","твердого","твёрдого","домашний","домашняя","домашнее","домашнего","вареный","варёный","готовый","готовая","готовое","готового"]);
 function unknownRemainder(clause,matches){
  let rest=clause;
  for(const m of [...matches].sort((a,b)=>b.index-a.index))rest=rest.slice(0,m.index)+" "+rest.slice(m.index+m.alias.length);
- rest=rest.replace(/\d+(?:[.,]\d+)?/g," ").replace(/[—–:()[\].]/g," ");
+ rest=rest.replace(/без(?:\s+[\p{L}]+)+(?:\s+и\s+[\p{L}]+)*/gu," ").replace(/\d+(?:[.,]\d+)?/g," ").replace(/[—–:()[\].]/g," ");
  const words=rest.match(/[\p{L}]+/gu)||[];
  return words.filter(word=>!fillerWords.has(word));
 }
