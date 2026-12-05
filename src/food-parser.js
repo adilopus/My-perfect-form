@@ -18,6 +18,14 @@ function matchesFor(text){
  for(const food of foods){let best=null;for(const raw of food.aliases){const alias=norm(raw),index=text.indexOf(alias);if(index>=0&&(!best||alias.length>best.alias.length))best={food,alias,index};}if(best)out.push(best);}
  return out.sort((a,b)=>a.index-b.index);
 }
+const fillerWords=new Set(["с","со","и","по","без","на","из","для","шт","штук","штуки","кусочек","кусочка","кусочков","кружка","кружки","кружек","стакан","стакана","стаканов","чашка","чашки","чашек","ложка","ложки","ложек","чайная","чайных","столовая","столовых","грамм","грамма","граммов","гр","кг","килограмм","килограмма","килограммов","мл","литр","литра","литров","примерно","около","один","одна","одно","два","две","три","четыре","пять","двумя","тремя","четырьмя","пятью","пол","половина","порция","порции","порций","черный","чёрный","зеленый","зелёный","растворимый","твердый","твёрдый","домашний","домашняя","домашнее","вареный","варёный","готовый","готовая","готовое"]);
+function unknownRemainder(clause,matches){
+ let rest=clause;
+ for(const m of [...matches].sort((a,b)=>b.index-a.index))rest=rest.slice(0,m.index)+" "+rest.slice(m.index+m.alias.length);
+ rest=rest.replace(/\d+(?:[.,]\d+)?/g," ").replace(/[—–:()[\].]/g," ");
+ const words=rest.match(/[\p{L}]+/gu)||[];
+ return words.filter(word=>!fillerWords.has(word));
+}
 export function parseMeal(input){
  const text=norm(input);if(!text)return {items:[],unmatchedCount:0};
  const clauses=text.replace(/\s+и\s+(?=(?:\d|один\b|одна\b|одно\b|два\b|две\b|три\b|четыре\b|пять\b|борщ|хлеб|чай|кофе|курин|сыр|яблок|сырник|булоч|зефир|сметан|овсян|яйц|морс|пирож|стакан))/g,", ").split(/[,;.!?]+/).map(s=>s.trim()).filter(Boolean),items=[],unknown=[];
@@ -25,8 +33,9 @@ export function parseMeal(input){
   for(const m of matches){const q=quantity(clause,m.alias,m.food),g=Math.max(0,q.grams),k=g/100,f=m.food;
    items.push({id:globalThis.crypto?.randomUUID?.()||String(Date.now()+items.length),foodId:f.id,name:f.name,grams:g,unit:f.unit,kcal:Math.round(f.kcal*k),protein:round(f.p*k),fat:round(f.f*k),carbs:round(f.c*k),matched:true,needsReview:f.needsReview||!q.explicit,quantitySource:q.source,original:clause});
   }
+  const remainder=unknownRemainder(clause,matches);
+  if(remainder.length){const phrase=remainder.join(" ");unknown.push(phrase);items.push({id:String(Date.now()+items.length),name:phrase,grams:0,kcal:0,protein:0,fat:0,carbs:0,matched:false,needsReview:true,quantitySource:"не удалось определить",original:phrase});}
  }
- for(const phrase of unknown)items.push({id:String(Date.now()+items.length),name:phrase,grams:0,kcal:0,protein:0,fat:0,carbs:0,matched:false,needsReview:true,quantitySource:"не удалось определить",original:phrase});
  return {items,unmatchedCount:unknown.length};
 }
 export function recalculateItem(item,grams){const f=foods.find(x=>x.id===item.foodId);const n=f?{kcal:f.kcal,p:f.p,f:f.f,c:f.c}:item.nutritionPer100;if(!n)return {...item,grams:Number(grams)||0};const g=Number(grams)||0,k=g/100;return {...item,grams:g,kcal:Math.round(n.kcal*k),protein:round(n.p*k),fat:round(n.f*k),carbs:round(n.c*k)};}
