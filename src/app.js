@@ -4,6 +4,7 @@ import { weekMenu } from "./menu.js";
 import { calculateTargets } from "./targets.js";
 import { buildWeeklyInsights } from "./insights.js";
 import { initSmartDiary } from "./smart-diary.js";
+import { parseWorkoutEntry } from "./activity.js";
 const $=id=>document.getElementById(id);
 let draft=[];
 let history=[];
@@ -118,7 +119,39 @@ renderMenu();
 
 let checkins=[];
 try { checkins=JSON.parse(localStorage.getItem("mpf-checkins")||"[]"); if(!Array.isArray(checkins)) checkins=[]; } catch { checkins=[]; }
+let workouts=[];try{workouts=JSON.parse(localStorage.getItem("mpf-workouts")||"[]");if(!Array.isArray(workouts))workouts=[];}catch{workouts=[];}
 
+function renderWorkoutHistory(){
+ const el=$("workout-history");if(!el)return;
+ if(!workouts.length){el.innerHTML='<div class="empty-state">Пока нет тренировок. Добавь первую запись выше.</div>';renderProgressCharts();return;}
+ el.innerHTML=workouts.slice(0,10).map(w=>'<article class="history-item workout-history-item"><div><b>'+escapeHtml(w.title)+'</b><small>'+new Date(w.date).toLocaleDateString("ru-RU")+' · '+(w.duration?w.duration+' мин · ':'')+(w.exercises?.length?w.exercises.map(x=>x.sets+'×'+x.reps+(x.weightKg?' · '+x.weightKg+' кг':'')).join(', '):'свободная активность')+'</small></div><span class="today-pill">'+(w.duration?w.duration+' мин':'тренировка')+'</span></article>').join('');
+ renderProgressCharts();
+}
+$("save-weight").addEventListener("click",()=>{
+ const v=Number($("weight-input").value);
+ if(!Number.isFinite(v)||v<30||v>300){$("weight-status").textContent="Укажи вес от 30 до 300 кг.";return;}
+ checkins.unshift({date:new Date().toISOString(),weight:Number(v.toFixed(1)),steps:null,sleep:null,water:null,waist:null,note:""});
+ localStorage.setItem("mpf-checkins",JSON.stringify(checkins));$("weight-input").value="";renderCheckins();renderWeeklyReview();
+ $("weight-status").textContent="Вес "+v.toLocaleString("ru-RU")+" кг сохранён.";
+});
+$("save-workout").addEventListener("click",()=>{
+ const description=$("workout-description").value.trim();
+ if(!description){$("workout-status").textContent="Сначала опиши тренировку или прогулку.";return;}
+ const record=parseWorkoutEntry(description);
+ workouts.unshift(record);localStorage.setItem("mpf-workouts",JSON.stringify(workouts));
+ $("workout-description").value="";renderWorkoutHistory();
+ $("workout-status").textContent="Тренировка сохранена"+(record.duration?" · "+record.duration+" минут":"")+".";
+});
+$("workout-voice").addEventListener("click",()=>{
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){$("workout-status").textContent="Встроенная запись речи недоступна. Нажми микрофон на клавиатуре Android — текст попадёт в поле."; $("workout-description").focus();return;}
+ const rec=new Speech();rec.lang="ru-RU";rec.interimResults=true;rec.continuous=false;
+ $("workout-status").textContent="Слушаю… Расскажи, какую тренировку или активность выполнил.";
+ rec.onresult=e=>{let transcript="";for(let i=0;i<e.results.length;i++)transcript+=e.results[i][0].transcript+" ";$("workout-description").value=transcript.trim();};
+ rec.onerror=e=>$("workout-status").textContent="Не удалось распознать речь ("+e.error+"). Можно воспользоваться микрофоном клавиатуры.";
+ rec.onend=()=>{$("workout-status").textContent=$("workout-description").value?"Речь распознана. Проверь текст и нажми «Добавить тренировку».":"Запись завершена. Если текст не появился, используй микрофон клавиатуры.";};
+ try{rec.start();}catch{$("workout-status").textContent="Не удалось запустить микрофон. Проверь разрешение браузера.";}
+});
 function renderMacroChart(){
  const host=$("macro-chart");if(!host)return;
  const t=totals(history.filter(m=>new Date(m.date).toDateString()===new Date().toDateString()).flatMap(m=>m.items));
@@ -139,7 +172,7 @@ function renderProgressCharts(){
   host.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="График '+(key==='weight'?'веса':'тренировок')+'"><line class="chart-axis" x1="20" y1="25" x2="500" y2="25"/><line class="chart-axis" x1="20" y1="120" x2="500" y2="120"/><path class="chart-line" d="'+line+'"/>'+pts.map(p=>'<circle class="chart-dot" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join('')+labels+'</svg><div class="chart-caption">Последняя отметка: <b>'+vals[vals.length-1]+' '+unit+'</b> · диапазон '+Math.min(...vals)+'–'+Math.max(...vals)+' '+unit+'</div>';
  };
  draw("weight-chart",checkins,"weight","кг");
- draw("workout-chart",checkins,"workout","мин");
+ draw("workout-chart",workouts,"duration","мин");
 }
 function renderWeeklyReview(){
  const r=buildWeeklyInsights(checkins,history);$("review-days").textContent=r.trackedDays+" / 7";$("review-calories").textContent=r.averageCalories===null?"—":r.averageCalories+" ккал";$("review-weight").textContent=r.weightChange===null?"Нужно больше данных":(r.weightChange>0?"+":"")+r.weightChange+" кг";$("review-message").textContent=r.message;
@@ -153,12 +186,12 @@ function renderCheckins(){
 }
 $("save-checkin").addEventListener("click",()=>{
  const value=id=>$(id).value.trim();
- const record={date:new Date().toISOString(),weight:Number(value("weight-input"))||null,steps:Number(value("steps-input"))||null,workout:Number(value("workout-input"))||null,sleep:Number(value("sleep-input"))||null,water:Number(value("water-input"))||null,waist:Number(value("waist-input"))||null,note:value("checkin-note")};
+ const record={date:new Date().toISOString(),weight:null,steps:Number(value("steps-input"))||null,sleep:Number(value("sleep-input"))||null,water:Number(value("water-input"))||null,waist:Number(value("waist-input"))||null,note:value("checkin-note")};
  if(!Object.values(record).some(v=>typeof v==="number"&&v>0) && !record.note){$("checkin-status").textContent="Заполни хотя бы одно поле.";return;}
  checkins.unshift(record);localStorage.setItem("mpf-checkins",JSON.stringify(checkins));if(record.water!==null){waterLog[localDay()]=record.water;localStorage.setItem("mpf-water",JSON.stringify(waterLog));renderWater();}$("water-input").value="";renderCheckins();renderWeeklyReview();$("checkin-status").textContent="Показатели сохранены.";
 });
 $("export-data").addEventListener("click",()=>{
- const payload={exportedAt:new Date().toISOString(),meals:history,checkins,waterLog,waterGoal,reminderSettings,recipes:JSON.parse(localStorage.getItem("mpf-recipes")||"[]"),favoriteFoods:JSON.parse(localStorage.getItem("mpf-favorite-foods")||"[]"),favoriteMeals:JSON.parse(localStorage.getItem("mpf-favorite-meals")||"[]")};
+ const payload={exportedAt:new Date().toISOString(),meals:history,checkins,workouts,waterLog,waterGoal,reminderSettings,recipes:JSON.parse(localStorage.getItem("mpf-recipes")||"[]"),favoriteFoods:JSON.parse(localStorage.getItem("mpf-favorite-foods")||"[]"),favoriteMeals:JSON.parse(localStorage.getItem("mpf-favorite-meals")||"[]")};
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-perfect-form-backup.json";a.click();URL.revokeObjectURL(url);
 });
@@ -170,9 +203,9 @@ $("import-file").addEventListener("change",async e=>{
   const payload=JSON.parse(await file.text());
   if(!payload||!Array.isArray(payload.meals)||!Array.isArray(payload.checkins))throw new Error("Неверный формат резервной копии");
   if(!confirm("Заменить текущую историю питания и отметок данными из резервной копии?"))return;
-  history=payload.meals;checkins=payload.checkins;if(payload.waterLog&&typeof payload.waterLog==="object")waterLog=payload.waterLog;if(Number.isFinite(Number(payload.waterGoal)))waterGoal=Number(payload.waterGoal);if(payload.reminderSettings&&typeof payload.reminderSettings==="object")reminderSettings={...reminderSettings,...payload.reminderSettings};if(Array.isArray(payload.recipes))localStorage.setItem("mpf-recipes",JSON.stringify(payload.recipes));if(Array.isArray(payload.favoriteFoods))localStorage.setItem("mpf-favorite-foods",JSON.stringify(payload.favoriteFoods));if(Array.isArray(payload.favoriteMeals))localStorage.setItem("mpf-favorite-meals",JSON.stringify(payload.favoriteMeals));
-  localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));localStorage.setItem("mpf-water",JSON.stringify(waterLog));localStorage.setItem("mpf-water-goal",String(waterGoal));localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));
-  renderHistory();updateStats();renderCheckins();renderWeeklyReview();renderWater();loadReminderSettings();
+  history=payload.meals;checkins=payload.checkins;workouts=Array.isArray(payload.workouts)?payload.workouts:[];if(payload.waterLog&&typeof payload.waterLog==="object")waterLog=payload.waterLog;if(Number.isFinite(Number(payload.waterGoal)))waterGoal=Number(payload.waterGoal);if(payload.reminderSettings&&typeof payload.reminderSettings==="object")reminderSettings={...reminderSettings,...payload.reminderSettings};if(Array.isArray(payload.recipes))localStorage.setItem("mpf-recipes",JSON.stringify(payload.recipes));if(Array.isArray(payload.favoriteFoods))localStorage.setItem("mpf-favorite-foods",JSON.stringify(payload.favoriteFoods));if(Array.isArray(payload.favoriteMeals))localStorage.setItem("mpf-favorite-meals",JSON.stringify(payload.favoriteMeals));
+  localStorage.setItem("mpf-meals",JSON.stringify(history));localStorage.setItem("mpf-checkins",JSON.stringify(checkins));localStorage.setItem("mpf-workouts",JSON.stringify(workouts));localStorage.setItem("mpf-water",JSON.stringify(waterLog));localStorage.setItem("mpf-water-goal",String(waterGoal));localStorage.setItem("mpf-reminders",JSON.stringify(reminderSettings));
+  renderHistory();updateStats();renderCheckins();renderWorkoutHistory();renderWeeklyReview();renderWater();loadReminderSettings();
 window.refreshSmartDiary?.();$("checkin-status").textContent="Резервная копия восстановлена.";
  }catch(err){$("checkin-status").textContent="Не удалось импортировать файл: "+err.message;}
  e.target.value="";
@@ -181,6 +214,7 @@ window.refreshSmartDiary?.();$("checkin-status").textContent="Резервная
 const dateLabel=new Intl.DateTimeFormat("ru-RU",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 const eyebrow=document.querySelector(".welcome .eyebrow");if(eyebrow)eyebrow.textContent=dateLabel.toLocaleUpperCase("ru-RU");
 renderCheckins();
+renderWorkoutHistory();
 renderWeeklyReview();
 renderProfile();
 updateStats();
@@ -190,7 +224,7 @@ const localDay=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth
 let waterLog={};try{waterLog=JSON.parse(localStorage.getItem("mpf-water")||"{}");if(!waterLog||typeof waterLog!=="object")waterLog={};}catch{waterLog={};}
 let waterGoal=Number(localStorage.getItem("mpf-water-goal"))||2000;
 function waterToday(){return Number(waterLog[localDay()]||0);}
-function renderWater(){const amount=waterToday();$("water-total").textContent=amount.toLocaleString("ru-RU");$("water-goal-label").textContent=waterGoal.toLocaleString("ru-RU");const progress=Math.min(100,amount/waterGoal*100);$("water-progress").style.width=progress+"%";const fill=$("water-level");if(fill)fill.style.transform="translateY("+((1-progress/100)*220)+"px)";if($("water-game-percent"))$("water-game-percent").textContent=Math.round(progress)+"%";if($("water-game-label"))$("water-game-label").textContent=progress>=100?"Цель на сегодня достигнута!":progress>=50?"Уже больше половины!":amount?"Хороший старт — продолжай!":"Начни с первого стакана";if($("water-goal-input"))$("water-goal-input").value=waterGoal;renderWaterHistory();}
+function renderWater(){const amount=waterToday();$("water-total").textContent=amount.toLocaleString("ru-RU");$("water-goal-label").textContent=waterGoal.toLocaleString("ru-RU");const progress=Math.min(100,amount/waterGoal*100);$("water-progress").style.width=progress+"%";const fill=$("water-level");if(fill)fill.style.transform="translateY("+((1-progress/100)*160)+"px)";if($("water-game-percent"))$("water-game-percent").textContent=Math.round(progress)+"%";if($("water-game-label"))$("water-game-label").textContent=progress>=100?"Цель на сегодня достигнута!":progress>=50?"Уже больше половины!":amount?"Хороший старт — продолжай!":"Начни с первого стакана";if($("water-goal-input"))$("water-goal-input").value=waterGoal;renderWaterHistory();}
 function renderWaterHistory(){const el=$("water-history");if(!el)return;const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");return {key,label:d.toLocaleDateString("ru-RU",{weekday:"short"}),amount:Number(waterLog[key]||0)};});el.innerHTML=days.map(x=>`<div class="water-day"><div class="water-day-bar"><span style="height:${Math.min(100,x.amount/waterGoal*100)}%"></span></div><b>${x.amount?Math.round(x.amount):"—"}</b><small>${x.label}</small></div>`).join("");}
 function addWater(amount){if(!Number.isFinite(amount)||amount<=0||amount>2000)return;waterLog[localDay()]=waterToday()+Math.round(amount);localStorage.setItem("mpf-water",JSON.stringify(waterLog));renderWater();$("water-status").textContent="Добавлено "+Math.round(amount)+" мл. Отлично!";}
 document.querySelectorAll("[data-water-add]").forEach(b=>b.addEventListener("click",()=>addWater(Number(b.dataset.waterAdd))));
